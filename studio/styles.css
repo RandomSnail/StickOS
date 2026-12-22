@@ -36,7 +36,13 @@ body {
 
 .brand { display: flex; align-items: center; gap: 12px; }
 .brand-logo {
-  width: 40px; height: 40px; border-radius: 8px;
+  width: 42px;
+  height: 42px;
+  max-width: 42px;
+  max-height: 42px;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 8px;
   image-rendering: pixelated;
   filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.45));
 }
