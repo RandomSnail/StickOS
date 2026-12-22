@@ -1,0 +1,15 @@
+.pio/
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+sdkconfig.m5sticks3*
+recovery/sdkconfig.m5sticks3*
+dependencies.lock
+.vscode/
+*.bin
+*.elf
+*.map
+apps_demo/build/
+companion/**/.pio/
+recovery/.pio/

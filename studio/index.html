@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StickOS Studio v2.2 — Unified StickS3, Plus2 &amp; ESP32 Ecosystem</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-dot"></div>
+      <div>
+        <h1>StickOS Studio <span class="badge">v2.2</span></h1>
+        <p class="sub">Unified M5StickS3, M5StickC Plus2 &amp; ESP32 Fleet Ecosystem</p>
+      </div>
+    </div>
+    <div class="conn-controls">
+      <span id="connStatus" class="pill pill-off">StickS3: Disconnected</span>
+      <button id="btnConnect" class="btn btn-primary">Connect StickS3 (WebUSB)</button>
+      <button id="btnBootloader" class="btn btn-ghost" disabled title="Reboot M5StickS3 into ROM Download Mode">Bootloader</button>
+      <button id="btnDisconnect" class="btn btn-ghost" disabled>Disconnect</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="device">StickS3 Manager</button>
+    <button class="tab-btn" data-tab="catalog">Community Catalog <span id="catBadge" class="badge">63</span></button>
+    <button class="tab-btn" data-tab="simulator">PC Simulator</button>
+    <button class="tab-btn" data-tab="protools">Pro Tools</button>
+    <button class="tab-btn" data-tab="plus2">Plus2 Companion <span id="p2NavBadge" class="badge">OFF</span></button>
+    <button class="tab-btn" data-tab="esp32">ESP32 Fleet</button>
+  </nav>
+
+  <div id="browserWarn" class="banner hidden">
+    WebUSB requires a Chromium-based browser (Chrome, Edge, Brave, Opera) over <code>https://</code> or <code>http://localhost</code>. The PC Simulator works in any modern browser!
+  </div>
+
+  <!-- TAB 1: DEVICE MANAGER -->
+  <main id="tab-device" class="grid tab-pane">
+    <section class="card">
+      <div class="card-head">
+        <h2>Live Device Telemetry</h2>
+        <button id="btnRefresh" class="btn btn-sm" disabled>Refresh</button>
+      </div>
+      <div class="metrics">
+        <div class="metric">
+          <span class="label">Internal SRAM Free</span>
+          <strong id="mSram">—</strong>
+          <div class="bar"><div id="barSram" class="bar-fill cyan"></div></div>
+        </div>
+        <div class="metric">
+          <span class="label">Octal PSRAM Free</span>
+          <strong id="mPsram">—</strong>
+          <div class="bar"><div id="barPsram" class="bar-fill green"></div></div>
+        </div>
+        <div class="metric">
+          <span class="label">LittleFS (/flash)</span>
+          <strong id="mFlash">—</strong>
+          <div class="bar"><div id="barFlash" class="bar-fill amber"></div></div>
+        </div>
+        <div class="metric">
+          <span class="label">MicroSD (/sd)</span>
+          <strong id="mSd">—</strong>
+          <span id="mBat" class="sub-val">Battery: —</span>
+        </div>
+      </div>
+      <div class="slot-row">
+        <div class="slot-box"><span class="tag tag-a">SLOT A</span> <span id="slotA">Empty</span></div>
+        <div class="slot-box"><span class="tag tag-b">SLOT B</span> <span id="slotB">Empty</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Screen Mirror (240&times;135)</h2>
+        <div class="btn-group">
+          <button id="btnLive" class="btn btn-sm btn-primary" disabled>Live: OFF</button>
+          <button id="btnShot" class="btn btn-sm" disabled>Capture</button>
+          <button id="btnSavePng" class="btn btn-sm" disabled>Save PNG</button>
+          <button id="btnRotate" class="btn btn-sm btn-ghost" disabled>Flip 180&deg;</button>
+        </div>
+      </div>
+      <div class="screen-wrap">
+        <canvas id="screenCanvas" width="240" height="135"></canvas>
+      </div>
+      <p class="hint">Streams the live 64.8 KB RGB565 framebuffer directly from StickS3 over WebUSB bulk endpoint.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>DuckyScript &amp; App Data Pusher</h2>
+        <div class="btn-group">
+          <select id="dataPreset" class="select" style="max-width:155px;">
+            <option value="badusb">Preset: BadUSB</option>
+            <option value="totp">Preset: TOTP Seeds</option>
+            <option value="qr">Preset: QR Wallet</option>
+            <option value="badge">Preset: Badge Name</option>
+            <option value="md">Preset: Markdown Note</option>
+            <option value="vault">Preset: USB Vault</option>
+          </select>
+          <button id="btnPushData" class="btn btn-sm btn-primary" disabled>Push to StickS3</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <input id="dataAppId" class="input" type="text" value="badusb_pad" placeholder="app_id (e.g. badusb_pad)" />
+        <input id="dataFileName" class="input" type="text" value="custom.txt" placeholder="filename (e.g. custom.txt)" />
+      </div>
+      <textarea id="dataContent" class="input" rows="4" style="width:100%;font-family:monospace;resize:vertical;margin-top:4px;">REM StickOS DuckyScript
+STRING Hello from StickOS Studio v2.2!
+DELAY 250
+ENTER</textarea>
+      <div id="dataStatus" class="upload-status">Writes directly into /flash/data/&lt;app_id&gt;/&lt;filename&gt;.</div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Install Wasm Cartridge</h2>
+        <select id="targetSelect" class="select">
+          <option value="flash">Target: /flash (LittleFS)</option>
+          <option value="sd" id="optSd" disabled>Target: /sd (MicroSD)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <input id="appIdInput" class="input" type="text" placeholder="app_id (e.g. my_tuner)" />
+        <input id="appNameInput" class="input" type="text" placeholder="Display Name (optional)" />
+      </div>
+      <div id="dropZone" class="drop-zone">
+        <p><strong>Drop <code>.wasm</code> (and optional <code>manifest.json</code>) here</strong></p>
+        <p class="hint">or click to browse files</p>
+        <input id="fileInput" type="file" accept=".wasm,.json" multiple hidden />
+      </div>
+      <div id="uploadStatus" class="upload-status">Ready to install.</div>
+    </section>
+
+    <section class="card card-wide">
+      <div class="card-head">
+        <h2>Installed Cartridges (Merged <code>/apps/</code> Overlay)</h2>
+        <span id="appCount" class="pill">0 apps</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>App</th>
+              <th>ID</th>
+              <th>Source</th>
+              <th>Profile</th>
+              <th>Size</th>
+              <th class="right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="appTableBody">
+            <tr><td colspan="6" class="empty">Connect StickS3 over WebUSB to view installed apps.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- TAB 2: COMMUNITY CARTRIDGE CATALOG -->
+  <main id="tab-catalog" class="grid tab-pane hidden">
+    <section class="card card-wide">
+      <div class="card-head">
+        <div>
+          <h2>Community Cartridge Catalog</h2>
+          <p class="hint">Try any <code>.wasm</code> cartridge instantly in the PC Simulator, or 1-click install straight onto your M5StickS3.</p>
+        </div>
+        <div class="btn-group">
+          <input id="catSearch" class="input" type="search" placeholder="Search 63 apps..." style="min-width:165px;max-width:210px;" />
+          <div class="filter-bar" id="catFilters">
+            <button class="filter-pill active" data-cat="All">All</button>
+            <button class="filter-pill" data-cat="Expansion">Expansion</button>
+            <button class="filter-pill" data-cat="Wireless">Wireless</button>
+            <button class="filter-pill" data-cat="Audio">Audio</button>
+            <button class="filter-pill" data-cat="Tools">Tools</button>
+            <button class="filter-pill" data-cat="Utility">Utility</button>
+            <button class="filter-pill" data-cat="Games">Games</button>
+            <button class="filter-pill" data-cat="SDK">SDK</button>
+          </div>
+        </div>
+      </div>
+      <div id="catalogGrid" class="catalog-grid">
+        <p class="empty">Loading catalog...</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- TAB 3: PC CARTRIDGE SIMULATOR -->
+  <main id="tab-simulator" class="grid tab-pane hidden">
+    <section class="card card-wide">
+      <div class="card-head">
+        <div>
+          <h2>StickOS PC/Browser Wasm Simulator (<code>stickos_v1</code>) <span id="simActiveBadge" class="badge">Idle</span></h2>
+          <p class="hint">Runs real compiled <code>.wasm</code> cartridges pixel-for-pixel in Chrome (Keys: <code>A</code>, <code>Shift+A</code>=Hold A, <code>B</code>, Arrow keys=IMU tilt).</p>
+        </div>
+        <div class="btn-group">
+          <select id="simPresetSelect" class="select" style="max-width:210px;"></select>
+          <button id="btnSimLoadPreset" class="btn btn-sm btn-primary">Run Selected</button>
+          <button id="btnSimUpload" class="btn btn-sm">Load Local .wasm</button>
+          <button id="btnSimStop" class="btn btn-sm btn-danger">Stop</button>
+          <input id="simFileInput" type="file" accept=".wasm" hidden />
+        </div>
+      </div>
+
+      <div class="bezel">
+        <div class="bezel-screen">
+          <canvas id="simCanvas" width="240" height="135"></canvas>
+        </div>
+        <button id="simBtnA" class="bezel-btn-a" title="Front Button [A] (Shortcut: A)">[A]</button>
+      </div>
+
+      <div class="sim-controls">
+        <div class="ctrl-box">
+          <strong>Hardware Buttons</strong>
+          <div class="btn-group">
+            <button id="simActA" class="btn btn-sm btn-primary">[A] Click</button>
+            <button id="simActHoldA" class="btn btn-sm">Hold [A]</button>
+            <button id="simActB" class="btn btn-sm">[B] Click</button>
+          </div>
+          <div class="btn-group">
+            <button id="simShake" class="btn btn-xs">Shake IMU</button>
+            <button id="simFlick" class="btn btn-xs">Wrist Flick</button>
+          </div>
+        </div>
+        <div class="ctrl-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>BMI270 Pitch: <span id="lblPitch">0&deg;</span></strong>
+            <button id="simResetImu" class="btn btn-xs btn-ghost">Zero 0&deg;</button>
+          </div>
+          <input id="simPitch" type="range" min="-60" max="60" value="0" />
+          <strong>BMI270 Roll: <span id="lblRoll">0&deg;</span></strong>
+          <input id="simRoll" type="range" min="-60" max="60" value="0" />
+        </div>
+        <div class="ctrl-box">
+          <strong>Orientation &amp; Mic Pitch</strong>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input id="simFaceDown" type="checkbox" /> Face-Down (az &lt; -0.65g)
+          </label>
+          <span>Virtual Mic Tone: <strong id="lblTone">110 Hz</strong></span>
+          <input id="simTone" type="range" min="80" max="880" value="110" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- TAB 4: PRO TOOLS (LOGIC DECODER & FLIPPER .IR IMPORTER) -->
+  <main id="tab-protools" class="grid tab-pane hidden">
+    <section class="card card-wide">
+      <div class="card-head">
+        <div>
+          <h2>Logic Analyzer Protocol Decoder (UART / I2C / SPI)</h2>
+          <p class="hint">Visualizes 8-channel Hat2 traces and decodes UART 8N1 ASCII, I2C START/ADDR/DATA, or SPI bytes in Chrome.</p>
+        </div>
+        <div class="btn-group">
+          <select id="logicProto" class="select" style="max-width:140px;">
+            <option value="uart">UART 8N1 (G1)</option>
+            <option value="i2c">I2C (G1=SDA G2=SCL)</option>
+            <option value="spi">SPI (G1=SCK G2=MOSI)</option>
+          </select>
+          <button id="btnPullLogic" class="btn btn-sm btn-primary" disabled>Pull Live from StickS3</button>
+          <button id="btnGenTrace" class="btn btn-sm">Sample Trace</button>
+          <button id="btnDecodeTrace" class="btn btn-sm">Decode</button>
+        </div>
+      </div>
+      <div class="screen-wrap" style="padding:10px;">
+        <canvas id="logicCanvas" width="760" height="170" style="width:100%;max-width:760px;height:170px;background:#05080e;border-radius:4px;"></canvas>
+      </div>
+      <pre id="logicDecodeOut" style="margin:0;padding:10px;background:#090e15;border:1px solid var(--border);border-radius:8px;font-size:0.78rem;color:#34d399;min-height:48px;white-space:pre-wrap;">Click "Pull Live from StickS3" or "Sample Trace" to inspect &amp; decode UART, I2C, or SPI frames.</pre>
+    </section>
+
+    <section class="card card-wide">
+      <div class="card-head">
+        <div>
+          <h2>Flipper Zero <code>.ir</code> File Importer &rarr; StickOS IR Cloner</h2>
+          <p class="hint">Load, drag-and-drop, or paste a Flipper <code>.ir</code> remote file; parses NEC buttons and pushes them straight into <code>ir_cloner</code> slots (S1–S5) on StickS3!</p>
+        </div>
+        <div class="btn-group">
+          <button id="btnLoadIrFile" class="btn btn-sm">Load .ir File</button>
+          <input id="irFileInput" type="file" accept=".ir,.txt" hidden />
+          <button id="btnParseIr" class="btn btn-sm">Parse .ir</button>
+          <button id="btnPushIr" class="btn btn-sm btn-primary" disabled>Push Slots to StickS3</button>
+        </div>
+      </div>
+      <textarea id="flipperIrInput" class="input" rows="7" style="width:100%;font-family:monospace;resize:vertical;">Filetype: IR signals file
+Version: 1
+#
+name: Power
+type: parsed
+protocol: NEC
+address: 04 00 00 00
+command: 08 00 00 00
+#
+name: Vol_Up
+type: parsed
+protocol: NEC
+address: 04 00 00 00
+command: 02 00 00 00
+#
+name: Mute
+type: parsed
+protocol: NEC
+address: 04 00 00 00
+command: 09 00 00 00</textarea>
+      <div id="irImportStatus" class="upload-status">Ready to parse Flipper .ir file.</div>
+    </section>
+
+    <section class="card card-wide">
+      <div class="card-head">
+        <div>
+          <h2>Visual Macro &amp; Rule Engine Builder &rarr; <code>macro_engine</code></h2>
+          <p class="hint">Bind BMI270 gestures or button presses to IR blasts, BLE keys, or alerts, then push directly to <code>/flash/data/macro_engine/rules.txt</code>.</p>
+        </div>
+        <div class="btn-group">
+          <button id="btnPushMacros" class="btn btn-sm btn-primary" disabled>Push Rules to StickS3</button>
+        </div>
+      </div>
+      <textarea id="macroRulesInput" class="input" rows="5" style="width:100%;font-family:monospace;resize:vertical;">FLICK->IR:00:45
+SHAKE->CHIME:1560
+DOWN->BLE:NEXT_SLIDE
+BTNA->IR:04:08</textarea>
+      <div id="macroPushStatus" class="upload-status">Ready to push 4 gesture-to-action rules to macro_engine.</div>
+    </section>
+  </main>
+
+  <!-- TAB 5: M5STICKC PLUS2 COMPANION (WEBSERIAL) -->
+  <main id="tab-plus2" class="grid tab-pane hidden">
+    <section class="card card-wide">
+      <div class="card-head">
+        <div>
+          <h2>M5StickC Plus2 Companion Manager (WebSerial / USB)</h2>
+          <p class="hint">Connect your Plus2 (<code>COM3</code> CH9102) directly alongside your StickS3 — no Wi-Fi switching needed!</p>
+        </div>
+        <div class="btn-group">
+          <span id="p2ConnPill" class="pill pill-off">Disconnected</span>
+          <button id="btnP2Connect" class="btn btn-sm btn-primary">Connect Plus2 (WebSerial)</button>
+          <button id="btnP2Refresh" class="btn btn-sm" disabled>Refresh</button>
+          <button id="btnP2SyncRtc" class="btn btn-sm" disabled>Sync BM8563 RTC</button>
+          <button id="btnP2Ping" class="btn btn-sm" disabled>Ping / Beep</button>
+          <button id="btnP2Disconnect" class="btn btn-sm btn-ghost" disabled>Disconnect</button>
+        </div>
+      </div>
+      <div class="metrics">
+        <div class="metric">
+          <span class="label">Node &amp; Battery</span>
+          <strong id="p2Bat">—</strong>
+          <span id="p2NodeLbl" class="sub-val">Node: —</span>
+        </div>
+        <div class="metric">
+          <span class="label">BM8563 Hardware RTC</span>
+          <strong id="p2Rtc">—</strong>
+          <span id="p2Uptime" class="sub-val">Uptime: —</span>
+        </div>
+        <div class="metric">
+          <span class="label">StickLink v2 Radio</span>
+          <strong id="p2Link">—</strong>
+          <span id="p2Hub" class="sub-val">Hub: —</span>
+        </div>
+        <div class="metric">
+          <span class="label">8 MB LittleFS &amp; Heap</span>
+          <strong id="p2Fs">—</strong>
+          <span id="p2Heap" class="sub-val">Heap: —</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Add / Remove Plus2 Launcher Apps</h2>
+        <div class="btn-group">
+          <button id="btnP2Home" class="btn btn-sm" disabled>Go Home</button>
+          <button id="btnP2SaveApps" class="btn btn-sm btn-primary" disabled>Save Apps</button>
+        </div>
+      </div>
+      <div id="p2AppList" style="display:flex;flex-direction:column;gap:6px;max-height:290px;overflow-y:auto;">
+        <p class="empty">Connect M5StickC Plus2 over WebSerial to toggle or launch apps.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Plus2 Settings &amp; LittleFS Packs</h2>
+        <button id="btnP2SavePrefs" class="btn btn-sm btn-primary" disabled>Apply Settings</button>
+      </div>
+      <div class="form-row">
+        <input id="p2NodeName" class="input" type="text" value="StickC-Plus2" maxlength="15" placeholder="Node Name" />
+        <select id="p2Rot" class="select" style="max-width:120px;">
+          <option value="1">Landscape 1</option>
+          <option value="3">Landscape 3</option>
+        </select>
+      </div>
+      <div class="form-row" style="margin-top:6px;">
+        <label style="flex:1;font-size:0.78rem;color:var(--muted);">Brightness: <strong id="p2BriLbl">180</strong>
+          <input id="p2Bri" type="range" min="40" max="255" value="180" style="width:100%;" />
+        </label>
+        <label style="flex:1;font-size:0.78rem;color:var(--muted);">Volume: <strong id="p2VolLbl">150</strong>
+          <input id="p2Vol" type="range" min="0" max="255" value="150" style="width:100%;" />
+        </label>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--border);margin:10px 0;" />
+      <div class="card-head" style="margin-bottom:6px;">
+        <h3 style="margin:0;font-size:0.88rem;color:var(--cyan);">LittleFS Custom Packs (<code>/packs/</code>)</h3>
+        <button id="btnP2UploadPack" class="btn btn-xs btn-primary" disabled>Upload .txt / .ir</button>
+        <input id="p2PackFile" type="file" accept=".txt,.ir,.json" hidden />
+      </div>
+      <div id="p2PackList" style="display:flex;flex-direction:column;gap:5px;max-height:110px;overflow-y:auto;">
+        <p class="empty">No custom packs loaded yet.</p>
+      </div>
+      <div id="p2Status" class="upload-status">Ready to connect M5StickC Plus2 over WebSerial.</div>
+    </section>
+  </main>
+
+  <!-- TAB 6: OTHER ESP32 DEVICES & FLEET MANAGER -->
+  <main id="tab-esp32" class="grid tab-pane hidden">
+    <section class="card card-wide">
+      <div class="card-head">
+        <div>
+          <h2>Universal ESP32 WebSerial Console &amp; StickLink Node Provisioner</h2>
+          <p class="hint">Connect ANY ESP32 / S2 / S3 / C3 / C6 / M5Atom / Cardputer over USB WebSerial — inspect logs, test StickLink <code>@INFO</code>/<code>@PING</code>/<code>@LED</code>, or download our generic StickLink-Node sketch.</p>
+        </div>
+        <div class="btn-group">
+          <select id="espBaud" class="select" style="max-width:110px;">
+            <option value="115200">115200</option>
+            <option value="9600">9600</option>
+            <option value="921600">921600</option>
+          </select>
+          <button id="btnEspConnect" class="btn btn-sm btn-primary">Connect ESP32</button>
+          <button id="btnEspReset" class="btn btn-sm" disabled>Reset (RTS)</button>
+          <button id="btnEspDisconnect" class="btn btn-sm btn-ghost" disabled>Disconnect</button>
+          <a href="catalog/sticklink_node_generic.ino" download="sticklink_node_generic.ino" class="btn btn-sm">Download Node .ino</a>
+        </div>
+      </div>
+      <div class="btn-group" style="margin-bottom:8px;">
+        <button class="btn btn-xs" id="btnEspCmdInfo" disabled>Send @INFO</button>
+        <button class="btn btn-xs" id="btnEspCmdPing" disabled>Send @PING</button>
+        <button class="btn btn-xs" id="btnEspCmdLed1" disabled>LED ON (@LED 1)</button>
+        <button class="btn btn-xs" id="btnEspCmdLed0" disabled>LED OFF (@LED 0)</button>
+        <button class="btn btn-xs btn-ghost" id="btnEspClear">Clear Terminal</button>
+      </div>
+      <pre id="espTermOut" style="margin:0;padding:10px;background:#05080e;border:1px solid var(--border);border-radius:8px;height:185px;overflow-y:auto;font-size:0.78rem;color:#34d399;white-space:pre-wrap;">Ready. Click "Connect ESP32" to open a live WebSerial terminal to any ESP32 board.</pre>
+      <div class="form-row" style="margin-top:8px;">
+        <input id="espTxInput" class="input" type="text" placeholder="Type command (e.g. @TEXT Hello StickS3! or AT) and press Enter..." />
+        <button id="btnEspSend" class="btn btn-sm btn-primary" disabled>Send Line</button>
+      </div>
+    </section>
+
+    <section class="card card-wide">
+      <div class="card-head">
+        <div>
+          <h2>LAN ESP32 Fleet Dashboard (WLED, ESPHome, Tasmota &amp; StickOS AP)</h2>
+          <p class="hint">Bookmark &amp; control Wi-Fi ESP32 devices on your local network (saved in your browser).</p>
+        </div>
+        <div class="btn-group">
+          <input id="fleetName" class="input" type="text" placeholder="Device Name (e.g. Desk WLED)" style="max-width:180px;" />
+          <input id="fleetUrl" class="input" type="text" placeholder="http://192.168.1.50" style="max-width:190px;" />
+          <select id="fleetType" class="select" style="max-width:130px;">
+            <option value="wled">WLED</option>
+            <option value="stickos">StickOS / Plus2</option>
+            <option value="esphome">ESPHome / REST</option>
+          </select>
+          <button id="btnFleetAdd" class="btn btn-sm btn-primary">Add Device</button>
+        </div>
+      </div>
+      <div id="fleetGrid" class="catalog-grid"></div>
+    </section>
+  </main>
+
+  <footer class="log-panel">
+    <div class="log-head">
+      <span>Protocol &amp; Simulator Log</span>
+      <button id="btnClearLog" class="btn btn-xs btn-ghost">Clear</button>
+    </div>
+    <pre id="logOut"></pre>
+  </footer>
+
+  <script src="sim.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

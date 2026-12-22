@@ -1,0 +1,7 @@
+{
+  "id": "hello_c",
+  "name": "Hello StickOS (C)",
+  "version": "1.0.0",
+  "profile": "minimal",
+  "permissions": ["gfx", "imu", "audio"]
+}

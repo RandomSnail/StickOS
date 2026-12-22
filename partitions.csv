@@ -1,0 +1,10 @@
+# StickOS 8 MB Flash Partition Table (M5StickS3 / ESP32-S3-PICO-1-N8R8)
+# Total: 0x800000 (8,388,608 bytes = 8.00 MB)
+# Name,      Type, SubType,  Offset,   Size,     Flags
+nvs,         data, nvs,      0x9000,   0x6000,
+otadata,     data, ota,      0xF000,   0x2000,
+phy_init,    data, phy,      0x11000,  0x1000,
+kernel,      app,  ota_0,    0x20000,  2816K,
+recovery,    app,  ota_1,    0x2E0000, 512K,
+sr_model,    data, spiffs,   0x360000, 1024K,
+storage,     data, littlefs, 0x460000, 3712K,

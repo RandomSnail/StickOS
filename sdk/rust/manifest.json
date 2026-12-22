@@ -1,0 +1,7 @@
+{
+  "id": "hello_rust",
+  "name": "Hello StickOS (Rust)",
+  "version": "1.0.0",
+  "profile": "minimal",
+  "permissions": ["gfx", "audio"]
+}

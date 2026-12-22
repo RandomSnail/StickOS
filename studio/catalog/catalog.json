@@ -1,0 +1,632 @@
+[
+  {
+    "id": "ir_universal",
+    "name": "IR Universal Remote (22 Brands)",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "ir_io",
+    "author": "StickOS Community",
+    "description": "22 curated TV, AVR & projector brand codes (LG, Samsung, Sony, Vizio, TCL, Hisense, Epson+) with Power/Vol/Mute.",
+    "wasm_url": "catalog/apps/ir_universal.wasm"
+  },
+  {
+    "id": "motion_scope",
+    "name": "6-Axis Motion & Gyro Scope",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Live scrolling 3-axis accelerometer & gyroscope visualizer with configurable motion-trigger alert.",
+    "wasm_url": "catalog/apps/motion_scope.wasm"
+  },
+  {
+    "id": "coin_toss",
+    "name": "Shake-to-Flip Coin Toss",
+    "version": "1.0.0",
+    "category": "Utility",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "BMI270 shake-triggered animated coin flip powered by hardware TRNG with Heads/Tails streak counter.",
+    "wasm_url": "catalog/apps/coin_toss.wasm"
+  },
+  {
+    "id": "ble_midi",
+    "name": "BLE MIDI Gesture Controller",
+    "version": "1.0.0",
+    "category": "Audio",
+    "profile": "wireless",
+    "author": "StickOS Community",
+    "description": "Apple/MMA BLE-MIDI peripheral ('StickOS-MIDI') mapping BMI270 tilt to CC#1/CC#74 & pentatonic notes.",
+    "wasm_url": "catalog/apps/ble_midi.wasm"
+  },
+  {
+    "id": "voice_memo",
+    "name": "Voice Memo WAV Recorder",
+    "version": "1.0.0",
+    "category": "Audio",
+    "profile": "audio_dsp",
+    "author": "StickOS Community",
+    "description": "Records standard 16 kHz 16-bit PCM RIFF .wav voice memos from ES8311 MEMS mic to /sd or /flash.",
+    "wasm_url": "catalog/apps/voice_memo.wasm"
+  },
+  {
+    "id": "macro_engine",
+    "name": "Visual Macro & Rule Engine",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "ir_io",
+    "author": "StickOS Community",
+    "description": "Chains wrist flicks, shakes, face-down, or button events to IR blasts, BLE HID, or chimes (Studio editable).",
+    "wasm_url": "catalog/apps/macro_engine.wasm"
+  },
+  {
+    "id": "bt_usb_bridge",
+    "name": "BT-to-USB HID Keyboard Bridge",
+    "version": "1.0.0",
+    "category": "Wireless",
+    "profile": "wireless",
+    "author": "StickOS Community",
+    "description": "Receives UTF-8 text from any phone over BLE NUS ('StickOS-Bridge') and types live to PC via USB-C HID.",
+    "wasm_url": "catalog/apps/bt_usb_bridge.wasm"
+  },
+  {
+    "id": "wifi_pcap",
+    "name": "Wi-Fi Monitor & PCAP Logger",
+    "version": "1.0.0",
+    "category": "Wireless",
+    "profile": "wireless",
+    "author": "StickOS Community",
+    "description": "Promiscuous 802.11 Beacon/Probe/Data/Deauth alert monitor writing Wireshark-ready capture.pcap files.",
+    "wasm_url": "catalog/apps/wifi_pcap.wasm"
+  },
+  {
+    "id": "tilt_compass",
+    "name": "Tilt-Compensated Compass",
+    "version": "1.0.0",
+    "category": "Expansion",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Fuses Grove QMC5883L magnetometer (0x0D) with BMI270 tilt angles (with automatic gyro-yaw fallback).",
+    "wasm_url": "catalog/apps/tilt_compass.wasm"
+  },
+  {
+    "id": "wardrive_gps",
+    "name": "Wardriving Wi-Fi Geo-Mapper",
+    "version": "1.0.0",
+    "category": "Wireless",
+    "profile": "wireless",
+    "author": "StickOS Community",
+    "description": "Pairs Hat2 NMEA GPS coordinates with live 2.4 GHz AP scans, logging WiGLE-1.4 CSV files to /sd or /flash.",
+    "wasm_url": "catalog/apps/wardrive_gps.wasm"
+  },
+  {
+    "id": "chameleon_vault",
+    "name": "Chameleon Vault & MFKey32",
+    "version": "1.0.0",
+    "category": "Wireless",
+    "profile": "wireless",
+    "author": "StickOS Community",
+    "description": "Pulls MFKey32 reader detection counts (cmd 4004) and archives HF tag UID dumps from ChameleonUltra.",
+    "wasm_url": "catalog/apps/chameleon_vault.wasm"
+  },
+  {
+    "id": "ble_gatt_exp",
+    "name": "Universal BLE GATT Explorer",
+    "version": "1.0.0",
+    "category": "Wireless",
+    "profile": "wireless",
+    "author": "StickOS Community",
+    "description": "Scans nearby BLE peripherals, connects by MAC, discovers GATT services/characteristics, and sends TX bytes.",
+    "wasm_url": "catalog/apps/ble_gatt_exp.wasm"
+  },
+  {
+    "id": "esp_flasher",
+    "name": "ESP32 Serial & Field Flasher",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Hat2 UART2 115200 console + SLIP ESP32 ROM Bootloader SYNC (0x08) probe & firmware.bin validator.",
+    "wasm_url": "catalog/apps/esp_flasher.wasm"
+  },
+  {
+    "id": "ina226_power",
+    "name": "INA226 USB/DC Power Meter",
+    "version": "1.0.0",
+    "category": "Expansion",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Live Voltage, Current (mA), Watts, integrated mWh, and scrolling power graph over Grove I2C (0x40).",
+    "wasm_url": "catalog/apps/ina226_power.wasm"
+  },
+  {
+    "id": "tof_measure",
+    "name": "VL53L1X Laser Tape Measure",
+    "version": "1.0.0",
+    "category": "Expansion",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Precision laser rangefinder (mm/cm/in) with 2-point Area (m^2) calculator on Grove I2C (0x29).",
+    "wasm_url": "catalog/apps/tof_measure.wasm"
+  },
+  {
+    "id": "air_quality",
+    "name": "SCD41 / BME688 Air Quality",
+    "version": "1.0.0",
+    "category": "Expansion",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "CO2 ppm, temperature, humidity, and IAQ badge with auto-detection of SCD41 (0x62) or BME688 (0x76).",
+    "wasm_url": "catalog/apps/air_quality.wasm"
+  },
+  {
+    "id": "nrf24_scanner",
+    "name": "nRF24 2.4 GHz ISM Scanner",
+    "version": "1.0.0",
+    "category": "Expansion",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "126-channel 2.400-2.525 GHz RF spectrum bargraph & peak hold over shared SPI3 (nRF24L01+ on CS2).",
+    "wasm_url": "catalog/apps/nrf24_scanner.wasm"
+  },
+  {
+    "id": "can_obd2",
+    "name": "OBD-II / CAN-Bus Gauge",
+    "version": "1.0.0",
+    "category": "Expansion",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Live RPM, speed, coolant temp, and DTC trouble code inspector via MCP2515 SPI CAN-Bus bridge.",
+    "wasm_url": "catalog/apps/can_obd2.wasm"
+  },
+  {
+    "id": "modbus_rs485",
+    "name": "RS-485 / Modbus RTU Debugger",
+    "version": "1.0.0",
+    "category": "Expansion",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Industrial Modbus RTU Function 0x03 holding register poller with CRC-16 over Hat2 UART (9600/19200).",
+    "wasm_url": "catalog/apps/modbus_rs485.wasm"
+  },
+  {
+    "id": "subghz_weather",
+    "name": "433 MHz Weather & TPMS",
+    "version": "1.0.0",
+    "category": "Expansion",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "CC1101 433.92 MHz OOK weather station & TPMS telemetry monitor with live RSSI sparkline.",
+    "wasm_url": "catalog/apps/subghz_weather.wasm"
+  },
+  {
+    "id": "chip8_emu",
+    "name": "Chip-8 Bytecode Emulator",
+    "version": "1.0.0",
+    "category": "Games",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Real 64x32 Chip-8 virtual machine with built-in Bounce ROM and custom /data/chip8_emu/rom.ch8 loader.",
+    "wasm_url": "catalog/apps/chip8_emu.wasm"
+  },
+  {
+    "id": "md_viewer",
+    "name": "Markdown Cheat-Sheet Viewer",
+    "version": "1.0.0",
+    "category": "Utility",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Syntax-highlighted pocket Markdown reader for StickOS docs or custom /data/md_viewer/notes.md.",
+    "wasm_url": "catalog/apps/md_viewer.wasm"
+  },
+  {
+    "id": "wifi_share_ap",
+    "name": "Wi-Fi SoftAP File Share",
+    "version": "1.0.0",
+    "category": "Wireless",
+    "profile": "wireless",
+    "author": "StickOS Community",
+    "description": "Spins up open Wi-Fi AP 'StickOS-Share' + HTTP server at http://192.168.4.1/ to browse /sd & /flash.",
+    "wasm_url": "catalog/apps/wifi_share_ap.wasm"
+  },
+  {
+    "id": "usb_vault",
+    "name": "USB Hardware Snippet Vault",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "usb_hid",
+    "author": "StickOS Community",
+    "description": "PIN-locked USB-C HID password & command snippet typer with customizable /data/usb_vault/vault.txt.",
+    "wasm_url": "catalog/apps/usb_vault.wasm"
+  },
+  {
+    "id": "desk_dash",
+    "name": "Smart Desk-Stand Dashboard",
+    "version": "1.0.0",
+    "category": "Utility",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Auto-dimming desk clock with battery bar, uptime, tilt-to-wake, and 3 color themes.",
+    "wasm_url": "catalog/apps/desk_dash.wasm"
+  },
+  {
+    "id": "wifi_survey",
+    "name": "Wi-Fi Channel Visualizer",
+    "version": "1.0.0",
+    "category": "Wireless",
+    "profile": "wireless",
+    "author": "StickOS Community",
+    "description": "2.4 GHz AP scanner with live Channel 1-13 congestion bar graph, RSSI meters, and WPA/OPEN tags.",
+    "wasm_url": "catalog/apps/wifi_survey.wasm"
+  },
+  {
+    "id": "ble_finder",
+    "name": "BLE & AirTag Hot/Cold Finder",
+    "version": "1.0.0",
+    "category": "Wireless",
+    "profile": "wireless",
+    "author": "StickOS Community",
+    "description": "Classifies Apple/AirTag, Tile, Google, Chameleon, and ESP32 beacons with Geiger-style proximity beeps.",
+    "wasm_url": "catalog/apps/ble_finder.wasm"
+  },
+  {
+    "id": "ble_remote",
+    "name": "BLE Air-Gesture Remote",
+    "version": "1.0.0",
+    "category": "Wireless",
+    "profile": "wireless",
+    "author": "StickOS Community",
+    "description": "BLE HID Keyboard & Camera Shutter ('StickOS-Remote') with wrist-flick slide navigation.",
+    "wasm_url": "catalog/apps/ble_remote.wasm"
+  },
+  {
+    "id": "totp_vault",
+    "name": "Air-Gapped 2FA TOTP Vault",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Zero-radio RFC 6238 6-digit TOTP authenticator with PIN unlock (A-B-A) and custom seeds.txt support.",
+    "wasm_url": "catalog/apps/totp_vault.wasm"
+  },
+  {
+    "id": "smart_remote",
+    "name": "Home Assistant / WLED / WoL",
+    "version": "1.0.0",
+    "category": "Wireless",
+    "profile": "wireless",
+    "author": "StickOS Community",
+    "description": "Pocket Wi-Fi remote for WLED toggles, Home Assistant webhooks, and UDP Wake-on-LAN magic packets.",
+    "wasm_url": "catalog/apps/smart_remote.wasm"
+  },
+  {
+    "id": "espnow_chat",
+    "name": "ESP-NOW Mesh Pager",
+    "version": "1.0.0",
+    "category": "Wireless",
+    "profile": "wireless",
+    "author": "StickOS Community",
+    "description": "Zero-router ESP-NOW Channel 1 broadcast pager with live inbox between StickS3 & Plus2 units.",
+    "wasm_url": "catalog/apps/espnow_chat.wasm"
+  },
+  {
+    "id": "lan_scanner",
+    "name": "LAN Host & Port Scanner",
+    "version": "1.0.0",
+    "category": "Wireless",
+    "profile": "wireless",
+    "author": "StickOS Community",
+    "description": "Probes SSH(22), HTTP(80), TLS(443), MQTT(1883), HomeAssistant(8123), and RDP(3389) on LAN hosts.",
+    "wasm_url": "catalog/apps/lan_scanner.wasm"
+  },
+  {
+    "id": "pocket_scope",
+    "name": "Pocket Oscilloscope",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "200-sample live ADC1 oscilloscope on Hat2 G1-G8 with 3 timebases, hold mode, and Vmin/Vmax/Vpp.",
+    "wasm_url": "catalog/apps/pocket_scope.wasm"
+  },
+  {
+    "id": "pwm_servo",
+    "name": "PWM, Servo & Fan Exerciser",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Drives 50Hz hobby servos (0-180 deg), 25kHz 4-pin PC fans, LED dimmers, and auto-sweep on Hat2 G1.",
+    "wasm_url": "catalog/apps/pwm_servo.wasm"
+  },
+  {
+    "id": "freq_counter",
+    "name": "Frequency & Duty Counter",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Measures signal frequency (Hz/kHz) and duty cycle percentage on Hat2 pins G1-G8.",
+    "wasm_url": "catalog/apps/freq_counter.wasm"
+  },
+  {
+    "id": "volt_probe",
+    "name": "Continuity & Voltage Probe",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "DC voltmeter (1:1 3.3V or 10:1 30V divider) with audible low-resistance continuity beeper.",
+    "wasm_url": "catalog/apps/volt_probe.wasm"
+  },
+  {
+    "id": "neopixel_test",
+    "name": "WS2812 NeoPixel Tester",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Drives WS2812/SK6812 RGB strips via RMT on Hat2 G1 with Rainbow, R/G/B/W pixel tests, and Scanner.",
+    "wasm_url": "catalog/apps/neopixel_test.wasm"
+  },
+  {
+    "id": "uart_term",
+    "name": "Pocket UART Terminal",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Inspects router & MCU boot logs on Hat2 G43/G44 at 115200/9600/57600 baud with ASCII/HEX toggle.",
+    "wasm_url": "catalog/apps/uart_term.wasm"
+  },
+  {
+    "id": "eeprom_dumper",
+    "name": "SPI Flash & I2C EEPROM Dumper",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Reads JEDEC ID & hex dumps from 25xx SPI Flash (CS2=G2) or 24xx I2C EEPROM (0x50) and saves .bin.",
+    "wasm_url": "catalog/apps/eeprom_dumper.wasm"
+  },
+  {
+    "id": "db_spl_meter",
+    "name": "dB SPL Meter & Logger",
+    "version": "1.0.0",
+    "category": "Audio",
+    "profile": "audio_dsp",
+    "author": "StickOS Community",
+    "description": "Real-time ES8311 decibel meter with peak/avg hold, scrolling sparkline, alert threshold, and CSV log.",
+    "wasm_url": "catalog/apps/db_spl_meter.wasm"
+  },
+  {
+    "id": "metronome",
+    "name": "Tap-Tempo Metronome",
+    "version": "1.0.0",
+    "category": "Audio",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "40-220 BPM tap-tempo metronome with 4/4, 3/4, 6/8 accents, visual pendulum, and silent strobe mode.",
+    "wasm_url": "catalog/apps/metronome.wasm"
+  },
+  {
+    "id": "dtmf_morse",
+    "name": "DTMF & Morse CW Beacon",
+    "version": "1.0.0",
+    "category": "Audio",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Audio + visual Morse code beacon (SOS/CQ/STICKOS) and interactive 12-key DTMF tone pad.",
+    "wasm_url": "catalog/apps/dtmf_morse.wasm"
+  },
+  {
+    "id": "chiptune_seq",
+    "name": "Chiptune 8-Step Synth",
+    "version": "1.0.0",
+    "category": "Audio",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Live editable 8-step retro pentatonic sequencer with 3 chiptune patterns on the AW8737 speaker.",
+    "wasm_url": "catalog/apps/chiptune_seq.wasm"
+  },
+  {
+    "id": "ir_tvbgone",
+    "name": "IR TV-B-Gone Sweeper",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "ir_io",
+    "author": "StickOS Community",
+    "description": "Sweeps curated NEC universal TV & projector power codes with live brand progress bar.",
+    "wasm_url": "catalog/apps/ir_tvbgone.wasm"
+  },
+  {
+    "id": "vib_logger",
+    "name": "Vibration & Bearing Logger",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Live BMI270 seismic G-force oscilloscope with Peak-G severity badge and CSV logging.",
+    "wasm_url": "catalog/apps/vib_logger.wasm"
+  },
+  {
+    "id": "resistor_ref",
+    "name": "Resistor Calc & Pinout",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Visual 4-band resistor color-code calculator plus StickS3 Hat2/Grove quick pinout reference.",
+    "wasm_url": "catalog/apps/resistor_ref.wasm"
+  },
+  {
+    "id": "hex_calc",
+    "name": "Hex / Dec / Bin Bit Calc",
+    "version": "1.0.0",
+    "category": "Tools",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Interactive 8-bit register flipper with live 0xHEX, DEC, BIN, and ASCII inspector.",
+    "wasm_url": "catalog/apps/hex_calc.wasm"
+  },
+  {
+    "id": "qr_wallet",
+    "name": "QR Code Wallet",
+    "version": "1.0.0",
+    "category": "Utility",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Built-in Version 1-L Reed-Solomon QR encoder for URLs, guest Wi-Fi, or custom Studio text.txt.",
+    "wasm_url": "catalog/apps/qr_wallet.wasm"
+  },
+  {
+    "id": "desk_pet",
+    "name": "Ambient Desk Pet",
+    "version": "1.0.0",
+    "category": "Utility",
+    "profile": "audio_dsp",
+    "author": "StickOS Community",
+    "description": "Expressive cyber-pet orb reacting live to room sound, BMI270 tilt/sleep, petting, and battery.",
+    "wasm_url": "catalog/apps/desk_pet.wasm"
+  },
+  {
+    "id": "pixel_badge",
+    "name": "Animated Name Badge",
+    "version": "1.0.0",
+    "category": "Utility",
+    "profile": "audio_dsp",
+    "author": "StickOS Community",
+    "description": "Neon marquee, sound-reactive equalizer backdrop, and Matrix rain conference badge (customizable name.txt).",
+    "wasm_url": "catalog/apps/pixel_badge.wasm"
+  },
+  {
+    "id": "pomodoro_timer",
+    "name": "Flip-to-Pause Pomodoro",
+    "version": "1.0.0",
+    "category": "Utility",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "25/5 focus timer with huge 4x countdown clock; flip StickS3 face-down to auto-pause.",
+    "wasm_url": "catalog/apps/pomodoro_timer.wasm"
+  },
+  {
+    "id": "dice_rng",
+    "name": "Shake-to-Roll RPG Dice",
+    "version": "1.0.0",
+    "category": "Utility",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Polyhedral d4-d100 dice roller with BMI270 shake detection, animation, and roll history.",
+    "wasm_url": "catalog/apps/dice_rng.wasm"
+  },
+  {
+    "id": "tally_stopwatch",
+    "name": "Tally & Lap Stopwatch",
+    "version": "1.0.0",
+    "category": "Utility",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Dual-mode pocket tally counter (VFS persisted) and centisecond lap stopwatch.",
+    "wasm_url": "catalog/apps/tally_stopwatch.wasm"
+  },
+  {
+    "id": "tetris_arcade",
+    "name": "Pocket Tetris",
+    "version": "1.0.0",
+    "category": "Games",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "All 7 tetrominoes with tilt left/right move, [A] rotate, [B] hard drop, and VFS high score.",
+    "wasm_url": "catalog/apps/tetris_arcade.wasm"
+  },
+  {
+    "id": "pong_arcade",
+    "name": "Tilt Pong",
+    "version": "1.0.0",
+    "category": "Games",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Fast 60 fps Pong vs smart CPU using BMI270 tilt or [A]/[B] paddle control, first to 7.",
+    "wasm_url": "catalog/apps/pong_arcade.wasm"
+  },
+  {
+    "id": "flappy_stick",
+    "name": "Flappy Stick",
+    "version": "1.0.0",
+    "category": "Games",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "One-button arcade classic with smooth gravity physics, scrolling pipes, and saved high score.",
+    "wasm_url": "catalog/apps/flappy_stick.wasm"
+  },
+  {
+    "id": "game_2048",
+    "name": "2048 Pocket",
+    "version": "1.0.0",
+    "category": "Games",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Color-coded 4x4 sliding tile puzzle with direction picker and saved best score.",
+    "wasm_url": "catalog/apps/game_2048.wasm"
+  },
+  {
+    "id": "minesweeper",
+    "name": "Pocket Minesweeper",
+    "version": "1.0.0",
+    "category": "Games",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "8x5 minefield with recursive flood-fill reveal ([A]), mine flagging (Hold [A]), and cursor nav.",
+    "wasm_url": "catalog/apps/minesweeper.wasm"
+  },
+  {
+    "id": "space_invaders",
+    "name": "Space Invaders Mini",
+    "version": "1.0.0",
+    "category": "Games",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "Marching alien waves, enemy bombs, tilt dodge, rapid laser cannon, and saved best score.",
+    "wasm_url": "catalog/apps/space_invaders.wasm"
+  },
+  {
+    "id": "snake_arcade",
+    "name": "Retro Snake Arcade",
+    "version": "1.0.0",
+    "category": "Games",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "60 fps RGB565 Snake playable via BMI270 tilt or [A]/[B] steer with saved high score.",
+    "wasm_url": "catalog/apps/snake_arcade.wasm"
+  },
+  {
+    "id": "marble_maze",
+    "name": "Tilt Marble Maze",
+    "version": "1.0.0",
+    "category": "Games",
+    "profile": "minimal",
+    "author": "StickOS Community",
+    "description": "3-stage labyrinth driven by smooth BMI270 pitch & roll physics.",
+    "wasm_url": "catalog/apps/marble_maze.wasm"
+  },
+  {
+    "id": "hello_c",
+    "name": "SDK Template (C)",
+    "version": "1.0.0",
+    "category": "SDK",
+    "profile": "minimal",
+    "author": "StickOS SDK",
+    "description": "Minimal C cartridge template showcasing buttons, IMU tilt bar, and audio chime.",
+    "wasm_url": "catalog/apps/hello_c.wasm"
+  },
+  {
+    "id": "hello_zig",
+    "name": "SDK Template (Zig)",
+    "version": "1.0.0",
+    "category": "SDK",
+    "profile": "minimal",
+    "author": "StickOS SDK",
+    "description": "Native Zig wasm32-freestanding cartridge template using stickos.zig bindings.",
+    "wasm_url": "catalog/apps/hello_zig.wasm"
+  }
+]

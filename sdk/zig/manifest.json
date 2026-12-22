@@ -1,0 +1,7 @@
+{
+  "id": "hello_zig",
+  "name": "Hello StickOS (Zig)",
+  "version": "1.0.0",
+  "profile": "minimal",
+  "permissions": ["gfx", "audio"]
+}
