@@ -35,10 +35,10 @@ body {
 }
 
 .brand { display: flex; align-items: center; gap: 12px; }
-.logo-dot {
-  width: 14px; height: 14px; border-radius: 50%;
-  background: linear-gradient(135deg, var(--cyan), var(--green));
-  box-shadow: 0 0 12px rgba(34, 211, 238, 0.7);
+.brand-logo {
+  width: 40px; height: 40px; border-radius: 8px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.45));
 }
 h1 { margin: 0; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
 h2 { margin: 0; font-size: 0.98rem; font-weight: 600; }

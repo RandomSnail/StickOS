@@ -1,12 +1,22 @@
-# StickOS v2.1.1 · Studio v2.2 · Plus2 Companion OS v2.2
+<p align="center">
+  <img src="assets/stickos-logo.png" alt="StickOS Cartridge Logo" width="220" />
+</p>
 
-[![Platform](https://img.shields.io/badge/Target-M5StickS3%20%2B%20M5StickC%20Plus2%20%2B%20ESP32-0ea5e9)](#)
-[![Framework](https://img.shields.io/badge/Kernel-ESP--IDF%20v5.4.2%20%2B%20WAMR-22d3ee)](#)
-[![Cartridges](https://img.shields.io/badge/Wasm%20Cartridges-78%20Verified-10b981)](#)
-[![Studio](https://img.shields.io/badge/Web%20Companion-StickOS%20Studio%20v2.2-6366f1)](#)
-[![License](https://img.shields.io/badge/License-MIT-f59e0b)](#license--notice)
+<h1 align="center">StickOS v2.1.1 &middot; Studio v2.2 &middot; Plus2 Companion OS v2.2</h1>
 
-> A **zero-flash-wear WebAssembly micro-kernel** for the **M5Stack M5StickS3 (`K150` / `ESP32-S3-PICO-1-N8R8`)** that hot-swaps sandboxed `.wasm` cartridges directly in **8 MB Octal PSRAM** in **~26.3 ms**, paired with **Plus2 Companion OS v2.2** for the **M5StickC Plus2**, **ChameleonUltra BLE control**, a **Generic ESP32 StickLink Fleet**, and the zero-install **StickOS Studio v2.2** browser companion.
+<p align="center">
+  <a href="https://randomsnail.github.io/StickOS/studio/"><img src="https://img.shields.io/badge/Launch%20StickOS%20Studio-Live%20WebUSB%20%2F%20Simulator-f97316?style=for-the-badge" alt="Launch StickOS Studio" /></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Target-M5StickS3%20%2B%20M5StickC%20Plus2%20%2B%20ESP32-0ea5e9" alt="Target" />
+  <img src="https://img.shields.io/badge/Kernel-ESP--IDF%20v5.4.2%20%2B%20WAMR-22d3ee" alt="Kernel" />
+  <img src="https://img.shields.io/badge/Wasm%20Cartridges-78%20Verified-10b981" alt="Cartridges" />
+  <img src="https://img.shields.io/badge/Web%20Companion-StickOS%20Studio%20v2.2-6366f1" alt="Studio" />
+  <a href="#license--notice"><img src="https://img.shields.io/badge/License-MIT-f59e0b" alt="License" /></a>
+</p>
+
+> A **zero-flash-wear WebAssembly micro-kernel** for the **M5Stack M5StickS3 (`K150` / `ESP32-S3-PICO-1-N8R8`)** that hot-swaps sandboxed `.wasm` cartridges directly in **8 MB Octal PSRAM** in **~26.3 ms**, paired with **Plus2 Companion OS v2.2** for the **M5StickC Plus2**, **ChameleonUltra BLE control**, a **Generic ESP32 StickLink Fleet**, and the zero-install **[StickOS Studio v2.2](https://randomsnail.github.io/StickOS/studio/)** browser companion.
 
 ---
 
@@ -157,11 +167,13 @@ pio run -d D:\stickos\companion\sticklink_node_plus2 -t upload --upload-port COM
 *(Uses `default_8MB.csv` + `board_upload.flash_size = 8MB` for full 8 MB Flash + 1.5 MB LittleFS.)*
 
 ### 3. Launch StickOS Studio v2.2
+- **Hosted (Zero Install):** Open **[https://randomsnail.github.io/StickOS/studio/](https://randomsnail.github.io/StickOS/studio/)** directly in Chrome or Edge.
+- **Or Run Locally:**
 ```powershell
 python -m http.server 8080 --bind 127.0.0.1 --directory studio
 ```
-Open **http://localhost:8080** in Chrome or Edge:
-- Click **Connect WebUSB** (top-right) to connect your **M5StickS3** (`COM5` / `PID 0x4001`).
+Open **http://localhost:8080** (or the live link above) in Chrome or Edge:
+- Click **Connect StickS3 (WebUSB)** (top-right) to connect your **M5StickS3** (`COM5` / `PID 0x4001`).
 - Open the **Plus2 Companion** tab and click **Connect Plus2 (WebSerial)** (`COM3`) to manage your **M5StickC Plus2** simultaneously!
 
 ---
@@ -188,6 +200,7 @@ python sdk/cli/stickos_cli.py validate my_gadget\build\app.wasm
 │   │                            # ar_bus, ar_exp_drivers, ar_chameleon, ar_sticklink, ar_profile
 │   ├── runtime/                 # WAMR PSRAM cartridge manager & stickos_v1 Host ABI (90+ syscalls)
 │   └── vfs/                     # Unified /flash (LittleFS) + /sd (MicroSD) overlay
+├── assets/                      # Project logo & artwork
 ├── apps_demo/                   # 15 built-in .wasm cartridges + shared stickos_v1.h header
 ├── catalog_src/                 # 63 Community Catalog .wasm cartridges + build_catalog.ps1
 ├── studio/                      # StickOS Studio v2.2 (WebUSB, WebSerial, PC Simulator, Pro Tools)
