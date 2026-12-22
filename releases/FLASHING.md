@@ -6,7 +6,7 @@ Ready-to-flash single-file `.bin` images compatible with **`esptool`**, **M5Burn
 
 ## 1. M5StickS3 (`ESP32-S3-PICO-1-N8R8`)
 - **File:** `StickOS-v2.1.1-M5StickS3-Full-8MB.bin` (`3,109.2 KB`)
-- **SHA-256:** `DE99EAA7EA9096C6CC73B9B1A50D3B192403FBBC5818FE019C3581BA0E7BCB62`
+- **SHA-256:** `3DADE935AE0DD4F072989953E44FA4E62CF585A5CC3E1413CCF2A6ED5897FD79`
 - **Contains:** Bootloader (`0x0`, `dio`), 8 MB Partition Table (`0x8000`), `otadata` (`0xF000`), StickOS v2.1.1 Kernel + 15 built-in `.wasm` apps (`0x20000`), and 165 KB Bootable Failsafe Recovery (`0x2E0000`).
 
 **Flash Command (hold StickS3 side Power button ~2 s until green LED blinks):**
