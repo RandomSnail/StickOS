@@ -14,7 +14,7 @@ static char      wol_mac[24] = "AA:BB:CC:DD:EE:FF";
 static char      url1[80] = "http://192.168.1.50/win&T=2";
 static char      url2[80] = "http://192.168.1.10:8123/api/webhook/stickos";
 static int       sel = 0; // 0=Connect Wi-Fi, 1=WLED Toggle, 2=HA Webhook, 3=Wake-on-LAN
-static char      msg[38] = "Push smart_remote/config.txt!";
+static char      msg[38] = "[A] Connect Saved Global Wi-Fi";
 
 static const char* ITEMS[4] = {
     "1. Connect Configured Wi-Fi",
@@ -77,17 +77,13 @@ void app_tick(void) {
     if (inp & INPUT_KEY2_CLICK) sel = (sel + 1) % 4;
     if (inp & INPUT_KEY1_CLICK) {
         if (sel == 0) {
-            if (!ssid[0]) {
-                set_msg("No SSID in config.txt!");
-            } else {
-                set_msg("Connecting to Wi-Fi STA...");
-                gfx_rect(0, 102, STICKOS_FB_W, 16, COL_DARKBG);
-                gfx_text(6, 105, msg, COL_YELLOW, COL_DARKBG);
-                gfx_present();
-                int ok = net_wifi_connect(ssid, pass);
-                set_msg(ok ? "Wi-Fi Connected!" : "Wi-Fi Connect Failed");
-                audio_tone(ok ? 1480 : 380, 50);
-            }
+            set_msg("Connecting to Wi-Fi STA...");
+            gfx_rect(0, 102, STICKOS_FB_W, 16, COL_DARKBG);
+            gfx_text(6, 105, msg, COL_YELLOW, COL_DARKBG);
+            gfx_present();
+            int ok = net_wifi_connect(ssid, pass);
+            set_msg(ok ? "Wi-Fi Connected!" : "Set Wi-Fi in Studio -> Save!");
+            audio_tone(ok ? 1480 : 380, 50);
         } else if (!conn) {
             set_msg("Connect Wi-Fi first (#1)!");
         } else if (sel == 1) {

@@ -1,6 +1,8 @@
 #include "stickos_bsp.h"
 
 #include <cmath>
+#include <cstdio>
+#include <cstring>
 #include <M5Unified.h>
 #include <esp_log.h>
 #include <nvs.h>
@@ -249,6 +251,34 @@ void bsp_set_tilt_scroll_pref(bool enabled) {
 
 bool bsp_get_tilt_scroll_pref() {
     return s_tilt_scroll_pref;
+}
+
+void bsp_set_wifi_creds(const char* ssid, const char* pass) {
+    nvs_handle_t nh;
+    if (nvs_open("stickos", NVS_READWRITE, &nh) == ESP_OK) {
+        nvs_set_str(nh, "wifi_ssid", ssid ? ssid : "");
+        nvs_set_str(nh, "wifi_pass", pass ? pass : "");
+        nvs_commit(nh);
+        nvs_close(nh);
+        ESP_LOGI(TAG, "Saved global Wi-Fi SSID: '%s'", ssid ? ssid : "");
+    }
+}
+
+bool bsp_get_wifi_creds(char* out_ssid, size_t smax, char* out_pass, size_t pmax) {
+    if (out_ssid && smax > 0) out_ssid[0] = '\0';
+    if (out_pass && pmax > 0) out_pass[0] = '\0';
+    nvs_handle_t nh;
+    if (nvs_open("stickos", NVS_READONLY, &nh) != ESP_OK) return false;
+    if (out_ssid && smax > 0) {
+        size_t len = smax;
+        if (nvs_get_str(nh, "wifi_ssid", out_ssid, &len) != ESP_OK) out_ssid[0] = '\0';
+    }
+    if (out_pass && pmax > 0) {
+        size_t len = pmax;
+        if (nvs_get_str(nh, "wifi_pass", out_pass, &len) != ESP_OK) out_pass[0] = '\0';
+    }
+    nvs_close(nh);
+    return (out_ssid && out_ssid[0] != '\0');
 }
 
 } // namespace stickos

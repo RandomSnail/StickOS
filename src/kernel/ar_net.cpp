@@ -168,12 +168,21 @@ bool ar_net_wifi_get_ap(int idx, net_ap_t* out) {
 }
 
 bool ar_net_wifi_connect(const char* ssid, const char* pass, uint32_t timeout_ms) {
-    if (!ssid || !ssid[0]) return false;
+    char saved_ssid[36]{}, saved_pass[68]{};
+    const char* use_ssid = ssid;
+    const char* use_pass = pass;
+    if (!use_ssid || !use_ssid[0]) {
+        if (!bsp_get_wifi_creds(saved_ssid, sizeof(saved_ssid), saved_pass, sizeof(saved_pass))) {
+            return false;
+        }
+        use_ssid = saved_ssid;
+        use_pass = saved_pass;
+    }
     if (!ensure_wifi_started()) return false;
 
     wifi_config_t wc{};
-    std::snprintf(reinterpret_cast<char*>(wc.sta.ssid), sizeof(wc.sta.ssid), "%s", ssid);
-    if (pass) std::snprintf(reinterpret_cast<char*>(wc.sta.password), sizeof(wc.sta.password), "%s", pass);
+    std::snprintf(reinterpret_cast<char*>(wc.sta.ssid), sizeof(wc.sta.ssid), "%s", use_ssid);
+    if (use_pass) std::snprintf(reinterpret_cast<char*>(wc.sta.password), sizeof(wc.sta.password), "%s", use_pass);
 
     s_wifi_conn = false;
     esp_wifi_disconnect();

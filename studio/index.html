@@ -70,6 +70,16 @@
         <div class="slot-box"><span class="tag tag-a">SLOT A</span> <span id="slotA">Empty</span></div>
         <div class="slot-box"><span class="tag tag-b">SLOT B</span> <span id="slotB">Empty</span></div>
       </div>
+      <hr style="border:0;border-top:1px solid var(--border);margin:2px 0;" />
+      <div class="card-head">
+        <h3 style="margin:0;font-size:0.86rem;color:var(--cyan);">Global Wi-Fi Credentials (Saved in NVS)</h3>
+        <button id="btnSaveWifi" class="btn btn-xs btn-primary" disabled>Save Wi-Fi</button>
+      </div>
+      <div class="form-row">
+        <input id="wifiSsid" class="input" type="text" maxlength="32" placeholder="Wi-Fi SSID (shared by all Wi-Fi apps)" />
+        <input id="wifiPass" class="input" type="password" maxlength="64" placeholder="Wi-Fi Password" />
+      </div>
+      <div id="wifiStatus" class="upload-status">Used automatically by Smart Remote, LAN Scanner &amp; Wi-Fi apps.</div>
     </section>
 
     <section class="card">
@@ -99,6 +109,8 @@
             <option value="badge">Preset: Badge Name</option>
             <option value="md">Preset: Markdown Note</option>
             <option value="vault">Preset: USB Vault</option>
+            <option value="smart">Preset: Smart Remote</option>
+            <option value="lan">Preset: LAN Scanner</option>
           </select>
           <button id="btnPushData" class="btn btn-sm btn-primary" disabled>Push to StickS3</button>
         </div>

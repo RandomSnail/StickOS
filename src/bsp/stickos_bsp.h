@@ -56,4 +56,8 @@ bool        bsp_get_auto_sleep_pref();
 void        bsp_set_tilt_scroll_pref(bool enabled);
 bool        bsp_get_tilt_scroll_pref();
 
+// Global NVS-persisted Wi-Fi STA credentials (used by all Wi-Fi cartridges as fallback)
+void        bsp_set_wifi_creds(const char* ssid, const char* pass);
+bool        bsp_get_wifi_creds(char* out_ssid, size_t smax, char* out_pass, size_t pmax);
+
 } // namespace stickos

@@ -7,7 +7,7 @@ static char      pass[32] = "";
 static char      target_ip[20] = "192.168.1.1";
 static int       scanning = 0;
 static uint8_t   port_st[6] = {0, 0, 0, 0, 0, 0}; // 0=idle, 1=OPEN, 2=CLOSED
-static char      msg[38] = "Push lan_scanner/config.txt!";
+static char      msg[38] = "[A] Connect Wi-Fi & Scan Ports";
 
 static const uint16_t PORTS[6] = {22, 80, 443, 1883, 8123, 3389};
 static const char*    PNAMES[6] = {"22 SSH", "80 HTTP", "443 TLS", "1883 MQ", "8123 HA", "3389 RD"};
@@ -63,7 +63,7 @@ void app_tick(void) {
 
     uint32_t inp = input_poll();
     if (inp & INPUT_KEY1_CLICK) {
-        if (!conn && ssid[0]) {
+        if (!conn) {
             set_msg("Connecting Wi-Fi STA...");
             gfx_rect(0, 102, STICKOS_FB_W, 16, COL_DARKBG);
             gfx_text(6, 105, msg, COL_YELLOW, COL_DARKBG);
@@ -84,7 +84,7 @@ void app_tick(void) {
             set_msg(open_cnt > 0 ? "Scan Done! Found OPEN ports" : "Scan Done (No Open Ports)");
             audio_tone(open_cnt > 0 ? 1560 : 720, 45);
         } else {
-            set_msg("Set SSID/PASS in config.txt!");
+            set_msg("Set Wi-Fi in Studio -> Save!");
         }
     }
 

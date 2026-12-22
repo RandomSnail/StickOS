@@ -23,6 +23,7 @@
     REBOOT_BOOT:    0x0B,
     WRITE_DATA:     0x0C,
     LOGIC_DUMP:     0x0D,
+    SET_WIFI:       0x0E,
   };
 
   let device = null;
@@ -54,6 +55,7 @@
     $("btnLive").disabled = !on;
     $("btnRotate").disabled = !on;
     $("btnPushData").disabled = !on;
+    if ($("btnSaveWifi")) $("btnSaveWifi").disabled = !on;
     if ($("btnPushIr")) $("btnPushIr").disabled = !on;
     if ($("btnPullLogic")) $("btnPullLogic").disabled = !on;
     if ($("btnPushMacros")) $("btnPushMacros").disabled = !on;
@@ -148,6 +150,14 @@
     $("slotA").textContent = info.slot_a || "Empty";
     $("slotB").textContent = info.slot_b || "Empty";
     curRot = info.rotation || 1;
+    if (info.wifi_ssid !== undefined && $("wifiSsid") && document.activeElement !== $("wifiSsid")) {
+      if (info.wifi_ssid && !$("wifiSsid").value) $("wifiSsid").value = info.wifi_ssid;
+      if ($("wifiStatus")) {
+        $("wifiStatus").textContent = info.wifi_ssid
+          ? `Saved global Wi-Fi: "${info.wifi_ssid}" (auto-used by all Wi-Fi apps).`
+          : "No global Wi-Fi saved yet. Enter SSID & Password above and click Save Wi-Fi.";
+      }
+    }
 
     const listBytes = await sendCommand(CMD.LIST_APPS);
     const apps = JSON.parse(dec.decode(listBytes));
@@ -387,6 +397,8 @@
       badge:  ["pixel_badge","name.txt",   "STICKOS PRO"],
       md:     ["md_viewer",  "notes.md",   "# Field Checklist\n- Check Hat2 3V3\n- Verify EXT_5V OFF\n- Test StickLink"],
       vault:  ["usb_vault",  "vault.txt",  "SSH Lab:ssh admin@192.168.1.10\nWiFi Pass:MyLabPassword2026"],
+      smart:  ["smart_remote","config.txt","WOL=AA:BB:CC:DD:EE:FF\nURL1=http://192.168.1.50/win&T=2\nURL2=http://192.168.1.10:8123/api/webhook/stickos"],
+      lan:    ["lan_scanner","config.txt", "TARGET=192.168.1.1"],
     };
     $("dataPreset").addEventListener("change", () => {
       const p = DATA_PRESETS[$("dataPreset").value];
@@ -422,6 +434,31 @@
       }, 420);
     }
   });
+  if ($("btnSaveWifi")) {
+    $("btnSaveWifi").addEventListener("click", async () => {
+      if (!device) return;
+      const ssid = $("wifiSsid").value.trim();
+      const pass = $("wifiPass").value;
+      try {
+        const sB = enc.encode(ssid);
+        const pB = enc.encode(pass);
+        if (sB.length > 34 || pB.length > 66) throw new Error("SSID/Password too long");
+        const pl = new Uint8Array(2 + sB.length + pB.length);
+        pl[0] = sB.length;
+        pl.set(sB, 1);
+        pl[1 + sB.length] = pB.length;
+        pl.set(pB, 2 + sB.length);
+        await sendCommand(CMD.SET_WIFI, pl);
+        $("wifiStatus").textContent = ssid
+          ? `Saved global Wi-Fi "${ssid}" to StickS3 NVS!`
+          : "Cleared saved Wi-Fi credentials on StickS3.";
+        log(`Saved global Wi-Fi SSID='${ssid}' to StickS3 NVS.`);
+      } catch (e) {
+        $("wifiStatus").textContent = `Save failed: ${e.message}`;
+        log(`Wi-Fi save failed: ${e.message}`);
+      }
+    });
+  }
   $("btnPushData").addEventListener("click", async () => {
     if (!device) return;
     const appId = $("dataAppId").value.trim();

@@ -51,6 +51,7 @@ enum : uint8_t {
     CMD_REBOOT_BOOT  = 0x0B,
     CMD_WRITE_DATA   = 0x0C,
     CMD_LOGIC_DUMP   = 0x0D,
+    CMD_SET_WIFI     = 0x0E,
 };
 
 // WebUSB / MS OS 2.0 Vendor Request Codes
@@ -356,7 +357,9 @@ static void handle_studio_cmd(uint8_t cmd, const uint8_t* pl, uint32_t len) {
             auto vfs  = ar_vfs_get_info();
             auto rt   = wasm_cartridge_get_status();
             auto pwr  = bsp_read_power();
-            char json[512];
+            char wssid[36]{};
+            bsp_get_wifi_creds(wssid, sizeof(wssid), nullptr, 0);
+            char json[576];
             int n = std::snprintf(
                 json, sizeof(json),
                 "{\"chip\":\"ESP32-S3-PICO-1\",\"flash_mb\":8,"
@@ -365,7 +368,7 @@ static void handle_studio_cmd(uint8_t cmd, const uint8_t* pl, uint32_t len) {
                 "\"flash_used\":%u,\"flash_total\":%u,"
                 "\"sd_mounted\":%s,\"sd_total_mb\":%llu,"
                 "\"slot_a\":\"%s\",\"slot_b\":\"%s\",\"running\":%s,"
-                "\"battery_pct\":%ld,\"battery_mv\":%ld,\"charging\":%s,\"rotation\":%u}",
+                "\"battery_pct\":%ld,\"battery_mv\":%ld,\"charging\":%s,\"rotation\":%u,\"wifi_ssid\":\"%s\"}",
                 static_cast<unsigned>(mem.sram_free),
                 static_cast<unsigned>(mem.sram_total),
                 static_cast<unsigned>(mem.psram_free),
@@ -379,7 +382,8 @@ static void handle_studio_cmd(uint8_t cmd, const uint8_t* pl, uint32_t len) {
                 static_cast<long>(pwr.battery_pct),
                 static_cast<long>(pwr.battery_mv),
                 pwr.is_charging ? "true" : "false",
-                static_cast<unsigned>(bsp_get_rotation())
+                static_cast<unsigned>(bsp_get_rotation()),
+                wssid
             );
             send_response(cmd, 0, reinterpret_cast<const uint8_t*>(json), static_cast<uint32_t>(n));
             break;
@@ -529,6 +533,24 @@ static void handle_studio_cmd(uint8_t cmd, const uint8_t* pl, uint32_t len) {
             std::memcpy(buf + 0, &rate, 4);
             std::memcpy(buf + 4, &cnt, 4);
             send_response(cmd, 0, buf, static_cast<uint32_t>(8 + got));
+            break;
+        }
+        case CMD_SET_WIFI: {
+            // Payload: [ssid_len][ssid][pass_len][pass]
+            if (len < 2) { send_response(cmd, 2, nullptr, 0); break; }
+            uint8_t slen = pl[0];
+            if (slen >= 35 || static_cast<uint32_t>(2 + slen) > len) {
+                send_response(cmd, 2, nullptr, 0); break;
+            }
+            uint8_t plen = pl[1 + slen];
+            if (plen >= 67 || static_cast<uint32_t>(2 + slen + plen) > len) {
+                send_response(cmd, 2, nullptr, 0); break;
+            }
+            char sbuf[36]{}, pbuf[68]{};
+            if (slen > 0) std::memcpy(sbuf, pl + 1, slen);
+            if (plen > 0) std::memcpy(pbuf, pl + 2 + slen, plen);
+            bsp_set_wifi_creds(sbuf, pbuf);
+            send_response(cmd, 0, nullptr, 0);
             break;
         }
         default:
