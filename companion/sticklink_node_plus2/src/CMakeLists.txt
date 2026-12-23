@@ -1,0 +1,33 @@
+idf_component_register(
+    SRCS
+        "main.cpp"
+        "plus2_hw.cpp"
+        "plus2_vfs.cpp"
+        "plus2_link.cpp"
+        "plus2_wasm.cpp"
+        "plus2_portal.cpp"
+        "plus2_serial.cpp"
+    INCLUDE_DIRS
+        "."
+    REQUIRES
+        driver
+        esp_adc
+        esp_driver_dac
+        esp_driver_gpio
+        esp_driver_ledc
+        esp_driver_uart
+        esp_event
+        esp_http_client
+        esp_http_server
+        esp_netif
+        esp_partition
+        esp_timer
+        esp_wifi
+        app_update
+        mbedtls
+        nvs_flash
+        lwip
+        m5stack__m5unified
+        espressif__wasm-micro-runtime
+        joltwallet__littlefs
+)

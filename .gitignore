@@ -5,6 +5,7 @@ sdkconfig
 sdkconfig.old
 sdkconfig.m5sticks3*
 recovery/sdkconfig.m5sticks3*
+companion/**/sdkconfig.m5stick-c-plus2*
 dependencies.lock
 .vscode/
 *.bin

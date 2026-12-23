@@ -612,11 +612,13 @@
         </div>
         <div class="cat-actions">
           <button class="btn btn-sm" data-sim="${escapeHtml(app.id)}">Try in Simulator</button>
-          <button class="btn btn-sm btn-primary" data-inst="${escapeHtml(app.id)}">Install to StickS3</button>
+          <button class="btn btn-sm btn-primary" data-inst="${escapeHtml(app.id)}">Install S3</button>
+          <button class="btn btn-sm" data-inst-p2="${escapeHtml(app.id)}">Install Plus2</button>
         </div>
       `;
       card.querySelector("[data-sim]").addEventListener("click", () => runInSimulator(app));
       card.querySelector("[data-inst]").addEventListener("click", () => installCatalogApp(app));
+      card.querySelector("[data-inst-p2]").addEventListener("click", () => installCatalogAppToPlus2(app));
       grid.appendChild(card);
     }
   }
@@ -1038,8 +1040,58 @@
     $("btnP2SaveApps").disabled = !on;
     $("btnP2SavePrefs").disabled = !on;
     $("btnP2UploadPack").disabled = !on;
+    if ($("btnP2UploadWasm")) $("btnP2UploadWasm").disabled = !on;
+    if ($("btnP2StopWasm"))   $("btnP2StopWasm").disabled = !on;
   }
   const setP2Status = (msg) => { if ($("p2Status")) $("p2Status").textContent = msg; };
+
+  function bytesToB64(u8) {
+    let bin = "";
+    for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+    return btoa(bin);
+  }
+
+  async function p2UploadWasmBytes(id, displayName, wasmBytes, autoLaunch = true) {
+    const safeId = id.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 28) || "app";
+    const nmB64  = bytesToB64(enc.encode((displayName || safeId).slice(0, 30)));
+    setP2Status(`Uploading '${displayName || safeId}' (${wasmBytes.length} B)...`);
+    const bResp = await p2SendCmd(`@WASM_BEGIN ${safeId} ${nmB64}`);
+    if (!bResp || !bResp.ok) throw new Error("Plus2 rejected @WASM_BEGIN (needs Plus2 OS v3.0)");
+
+    const CHUNK = 900;
+    for (let off = 0; off < wasmBytes.length; off += CHUNK) {
+      const slice = wasmBytes.subarray(off, Math.min(off + CHUNK, wasmBytes.length));
+      const cResp = await p2SendCmd(`@WASM_CHUNK ${bytesToB64(slice)}`);
+      if (!cResp || !cResp.ok) throw new Error(`Chunk failed at ${off} B`);
+      const pct = Math.min(100, Math.round(((off + slice.length) * 100) / wasmBytes.length));
+      setP2Status(`Uploading '${displayName || safeId}': ${pct}%...`);
+    }
+    let info = await p2SendCmd("@WASM_END");
+    if (autoLaunch) {
+      info = await p2SendCmd(`@WASM_RUN ${safeId}`);
+    }
+    renderP2Info(info);
+    setP2Status(`Installed '${displayName || safeId}' (${wasmBytes.length} B) to Plus2!`);
+    log(`[Plus2] Installed .wasm '${safeId}' (${wasmBytes.length} B)${autoLaunch ? " & launched in PSRAM!" : ""}`);
+  }
+
+  async function installCatalogAppToPlus2(app) {
+    if (!p2Writer) {
+      alert("Connect your M5StickC Plus2 (OS v3.0) in the 'Plus2 Companion' tab first!");
+      switchTab("plus2");
+      return;
+    }
+    try {
+      log(`[Plus2] Fetching '${app.name}' (${app.wasm_url})...`);
+      const resp = await fetch(app.wasm_url);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const wasmBytes = new Uint8Array(await resp.arrayBuffer());
+      await p2UploadWasmBytes(app.id, app.name, wasmBytes, true);
+    } catch (e) {
+      setP2Status(`Install err: ${e.message}`);
+      log(`[Plus2] Catalog install failed: ${e.message}`);
+    }
+  }
 
   async function p2ReadLoop() {
     try {
@@ -1090,7 +1142,49 @@
     $("p2Link").textContent = `RX:${info.rx_count}  TX:${info.tx_count} (${info.last_via})`;
     $("p2Hub").textContent = `Hub: ${info.last_hub}`;
     $("p2Fs").textContent = `${(info.fs_used / 1024).toFixed(1)} / ${(info.fs_total / 1024).toFixed(0)} KB`;
-    $("p2Heap").textContent = `Free Heap: ${(info.free_heap / 1024).toFixed(1)} KB`;
+    const psramTxt = info.psram_total ? ` | PSRAM ${(info.psram_free / 1024).toFixed(0)}/${(info.psram_total / 1024).toFixed(0)} KB` : "";
+    $("p2Heap").textContent = `Heap ${(info.free_heap / 1024).toFixed(1)} KB${psramTxt}`;
+
+    const wlist = $("p2WasmList");
+    if (wlist) {
+      const wapps = info.wasm_apps || [];
+      if (!wapps.length) {
+        wlist.innerHTML = `<p class="empty">No .wasm cartridges installed on Plus2 yet. Click <strong>Install Local .wasm</strong> or install from the <strong>Community Catalog</strong>!</p>`;
+      } else {
+        wlist.innerHTML = "";
+        for (const wa of wapps) {
+          const isRun = info.wasm_running && info.wasm_active_id === wa.id;
+          const card = document.createElement("div");
+          card.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 9px;background:#0d141d;border:1px solid var(--border);border-radius:7px;";
+          card.innerHTML = `
+            <div style="min-width:0;">
+              <div style="font-size:0.84rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                <span class="tag tag-b" style="margin-right:4px;">WSM</span>${escapeHtml(wa.name)}
+                ${isRun ? `<span class="tag tag-a" style="margin-left:4px;">RUN</span>` : ""}
+              </div>
+              <div style="font-size:0.74rem;color:var(--muted);">${escapeHtml(wa.id)} &middot; ${(wa.size / 1024).toFixed(1)} KB</div>
+            </div>
+            <div class="btn-group" style="flex-shrink:0;">
+              <button class="btn btn-xs btn-primary" data-wrun="${escapeHtml(wa.id)}">Run</button>
+              <button class="btn btn-xs btn-danger" data-wdel="${escapeHtml(wa.id)}">Del</button>
+            </div>
+          `;
+          card.querySelector("[data-wrun]").addEventListener("click", async () => {
+            try {
+              renderP2Info(await p2SendCmd(`@WASM_RUN ${wa.id}`));
+              setP2Status(`Launched '${wa.name}' in Plus2 PSRAM!`);
+            } catch (e) { setP2Status(`Run err: ${e.message}`); }
+          });
+          card.querySelector("[data-wdel]").addEventListener("click", async () => {
+            try {
+              renderP2Info(await p2SendCmd(`@WASM_DEL ${wa.id}`));
+              setP2Status(`Removed '${wa.name}' from Plus2.`);
+            } catch (e) { setP2Status(`Del err: ${e.message}`); }
+          });
+          wlist.appendChild(card);
+        }
+      }
+    }
 
     $("p2NodeName").value = info.node || "StickC-Plus2";
     $("p2Rot").value = String(info.rotation || 1);
@@ -1219,6 +1313,27 @@
       } catch (e) { setP2Status(`Pref err: ${e.message}`); log(`[Plus2] Pref err: ${e.message}`); }
     });
     $("btnP2UploadPack").addEventListener("click", () => $("p2PackFile").click());
+    if ($("btnP2UploadWasm")) {
+      $("btnP2UploadWasm").addEventListener("click", () => $("p2WasmFile").click());
+      $("p2WasmFile").addEventListener("change", async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        try {
+          const bytes = new Uint8Array(await f.arrayBuffer());
+          const id = f.name.replace(/\.wasm$/i, "");
+          await p2UploadWasmBytes(id, id, bytes, true);
+        } catch (err) { setP2Status(`Upload err: ${err.message}`); log(`[Plus2] Wasm upload err: ${err.message}`); }
+        finally { e.target.value = ""; }
+      });
+    }
+    if ($("btnP2StopWasm")) {
+      $("btnP2StopWasm").addEventListener("click", async () => {
+        try {
+          renderP2Info(await p2SendCmd("@WASM_STOP"));
+          setP2Status("Stopped active .wasm cartridge.");
+        } catch (e) { setP2Status(`Stop err: ${e.message}`); }
+      });
+    }
     $("p2PackFile").addEventListener("change", async (e) => {
       const f = e.target.files[0];
       if (!f) return;

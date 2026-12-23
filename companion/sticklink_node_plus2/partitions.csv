@@ -1,0 +1,9 @@
+# Plus2 Companion OS v3.0 — 8 MB Flash Partition Table (M5StickC Plus2 / ESP32-PICO-V3-02)
+# Total: 0x800000 (8,388,608 bytes = 8.00 MB)
+# Name,      Type, SubType,  Offset,   Size,     Flags
+nvs,         data, nvs,      0x9000,   0x6000,
+otadata,     data, ota,      0xF000,   0x2000,
+phy_init,    data, phy,      0x11000,  0x1000,
+ota_0,       app,  ota_0,    0x20000,  2176K,
+ota_1,       app,  ota_1,    0x240000, 2176K,
+storage,     data, littlefs, 0x460000, 3712K,

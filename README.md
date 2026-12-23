@@ -2,7 +2,7 @@
   <img src="assets/stickos-logo.png" alt="StickOS Cartridge Logo" width="220" />
 </p>
 
-<h1 align="center">StickOS v2.1.1 &middot; Studio v2.2 &middot; Plus2 Companion OS v2.2</h1>
+<h1 align="center">StickOS v2.1.1 &middot; Studio v2.3 &middot; Plus2 Companion OS v3.0 (WAMR)</h1>
 
 <p align="center">
   <a href="https://randomsnail.github.io/StickOS/studio/"><img src="https://img.shields.io/badge/Launch%20StickOS%20Studio-Live%20WebUSB%20%2F%20Simulator-f97316?style=for-the-badge" alt="Launch StickOS Studio" /></a>
@@ -12,11 +12,11 @@
   <img src="https://img.shields.io/badge/Target-M5StickS3%20%2B%20M5StickC%20Plus2%20%2B%20ESP32-0ea5e9" alt="Target" />
   <img src="https://img.shields.io/badge/Kernel-ESP--IDF%20v5.4.2%20%2B%20WAMR-22d3ee" alt="Kernel" />
   <img src="https://img.shields.io/badge/Wasm%20Cartridges-78%20Verified-10b981" alt="Cartridges" />
-  <img src="https://img.shields.io/badge/Web%20Companion-StickOS%20Studio%20v2.2-6366f1" alt="Studio" />
+  <img src="https://img.shields.io/badge/Web%20Companion-StickOS%20Studio%20v2.3-6366f1" alt="Studio" />
   <a href="#license--notice"><img src="https://img.shields.io/badge/License-MIT-f59e0b" alt="License" /></a>
 </p>
 
-> A **zero-flash-wear WebAssembly micro-kernel** for the **M5Stack M5StickS3 (`K150` / `ESP32-S3-PICO-1-N8R8`)** that hot-swaps sandboxed `.wasm` cartridges directly in **8 MB Octal PSRAM** in **~26.3 ms**, paired with **Plus2 Companion OS v2.2** for the **M5StickC Plus2**, **ChameleonUltra BLE control**, a **Generic ESP32 StickLink Fleet**, and the zero-install **[StickOS Studio v2.2](https://randomsnail.github.io/StickOS/studio/)** browser companion.
+> A **zero-flash-wear WebAssembly micro-kernel** for the **M5Stack M5StickS3 (`K150` / `ESP32-S3-PICO-1-N8R8`)** and **M5StickC Plus2 (`K016-P2` / `ESP32-PICO-V3-02`)** that hot-swaps sandboxed `.wasm` cartridges directly in **PSRAM** (`8 MB` Octal on StickS3, `2 MB` Quad on Plus2) with **zero flash wear**, paired with **ChameleonUltra BLE control**, a **Generic ESP32 StickLink Fleet**, and the zero-install **[StickOS Studio v2.3](https://randomsnail.github.io/StickOS/studio/)** browser companion.
 
 ---
 
@@ -27,17 +27,17 @@ Flash either device in one command (compatible with `esptool`, M5Burner, and ESP
 | Device | File | Size | Flash Offset / Use |
 | :--- | :--- | :---: | :--- |
 | **M5StickS3** | `StickOS-v2.1.1-M5StickS3-Full-8MB.bin` | `3,109.2 KB` | **`0x0`** — Full merged image (`dio` bootloader + partitions + `otadata` + StickOS v2.1.1 + `165 KB` bootable recovery at `0x2E0000`) |
-| **M5StickC Plus2** | `Plus2-Companion-OS-v2.2-M5StickCPlus2-Full-8MB.bin` | `1,195.7 KB` | **`0x0`** — Full merged image (`dio` 8 MB bootloader + `default_8MB.csv` + `boot_app0` + Plus2 OS v2.2) |
-| **M5StickC Plus2 (OTA)** | `Plus2-Companion-OS-v2.2-OTA-AppOnly.bin` | `1,131.7 KB` | App-only image for cable-free Wi-Fi Web OTA (`Plus2-Setup` → `http://192.168.4.1`) |
+| **M5StickC Plus2** | `Plus2-Companion-OS-v3.0-M5StickCPlus2-Full-8MB.bin` | `1,630.5 KB` | **`0x0`** — Full merged ESP-IDF v5.4.2 image (`dio` 8 MB bootloader + dual `2.1 MB` OTA + `3.62 MB` LittleFS + Plus2 OS v3.0 WAMR) |
+| **M5StickC Plus2 (OTA)** | `Plus2-Companion-OS-v3.0-OTA-AppOnly.bin` | `1,502.5 KB` | App-only image for cable-free Wi-Fi Web OTA (`Plus2-Setup` → `http://192.168.4.1`) |
 
 ### Quick Flash Commands (`esptool`)
 
 ```bash
 # M5StickS3 — Full merged image (hold side Power ~2s until green LED blinks for download mode)
-esptool.py --chip esp32s3 --port COM4 --baud 460800 write_flash -z --flash_mode dio --flash_size 8MB 0x0 releases/StickOS-v2.1.1-M5StickS3-Full-8MB.bin
+esptool --chip esp32s3 --port COM4 --baud 460800 write_flash -z --flash_mode dio --flash_size 8MB 0x0 releases/StickOS-v2.1.1-M5StickS3-Full-8MB.bin
 
-# M5StickC Plus2 — Full merged image (first-time install)
-esptool.py --chip esp32 --port COM3 --baud 1500000 write_flash -z --flash_mode dio --flash_size 8MB 0x0 releases/Plus2-Companion-OS-v2.2-M5StickCPlus2-Full-8MB.bin
+# M5StickC Plus2 — Full merged v3.0 image (first-time install or upgrade from v2.2)
+esptool --chip esp32 --port COM3 --baud 1500000 write_flash -z --flash_mode dio --flash_size 8MB 0x0 releases/Plus2-Companion-OS-v3.0-M5StickCPlus2-Full-8MB.bin
 ```
 
 *(After flashing the M5StickS3, single-tap the side Power button to boot into StickOS.)*
@@ -48,14 +48,14 @@ esptool.py --chip esp32 --port COM3 --baud 1500000 write_flash -z --flash_mode d
 
 ```mermaid
 flowchart LR
-    Studio["StickOS Studio v2.2\n(Chrome / Edge WebUSB + WebSerial + Simulator)"]
+    Studio["StickOS Studio v2.3\n(Chrome / Edge WebUSB + WebSerial + Simulator)"]
     S3["M5StickS3 (StickOS v2.1.1)\n8 MB Flash + 8 MB Octal PSRAM\nWAMR Fast Interpreter · 78 Wasm Cartridges"]
-    P2["M5StickC Plus2 (Companion OS v2.2)\n8 MB Flash + 1.5 MB LittleFS\n12 Modular Apps · BM8563 RTC · True DAC"]
+    P2["M5StickC Plus2 (Companion OS v3.0)\n8 MB Flash (3.62 MB LittleFS) + 2 MB PSRAM\nWAMR .wasm Cartridges · 12 Native Apps · RTC · DAC"]
     CU["ChameleonUltra\nBLE NUS Controller & Vault"]
     ESP["Generic ESP32 Fleet\nESP-NOW Ch1 · WebSerial · LAN REST/WLED"]
 
     Studio <-->|"WebUSB Bulk\n(Apps · Mirror · Live Logic)"| S3
-    Studio <-->|"WebSerial 115200\n(App Mgr · RTC Sync · Packs)"| P2
+    Studio <-->|"WebSerial 115200\n(.wasm · App Mgr · RTC · Packs)"| P2
     Studio <-->|"WebSerial / HTTP"| ESP
     S3 <-->|"StickLink v2\nESP-NOW Ch1 / Grove UART (5V OFF)"| P2
     S3 <-->|"BLE NUS"| CU
@@ -77,20 +77,21 @@ flowchart LR
 - **Bootable Failsafe Recovery (`recovery/`):** Standalone `165 KB` ESP-IDF rescue image flashed into `ota_1` (`0x2E0000`) to verify/boot `kernel`, wipe corrupt `/flash` LittleFS superblocks, or force ROM download mode.
 - **Verified Footprint (`ESP-IDF v5.4.2`):** `22.8% RAM` (`74.7 KB / 327.7 KB`) · `73.9% Flash` (`2.13 MB / 2.88 MB`).
 
-### 2. StickOS Studio v2.2 (Zero-Install Browser Companion)
+### 2. StickOS Studio v2.3 (Zero-Install Browser Companion)
 Served locally (`studio/`) — runs in Chrome/Edge with **no drivers required**:
 - **StickS3 Manager (WebUSB):** Live SRAM/PSRAM/LittleFS/SD/Battery telemetry, 240×135 live screen mirror with **1-click Save PNG**, drag-and-drop `.wasm` installer, **1-click App Data Pusher presets** (BadUSB, TOTP Seeds, QR Wallet, Badge Name, Markdown Note, USB Vault), remote app launch, graceful USB unplug handling, and 1-click bootloader reboot.
-- **Community Cartridge Catalog (`63` Verified `.wasm` Apps):** Live **instant search bar** + category filters (*Expansion, Wireless, Audio, Tools, Utility, Games, SDK*) — every app supports **1-click Try in Simulator** or **1-click Install to StickS3**.
+- **Community Cartridge Catalog (`63` Verified `.wasm` Apps):** Live **instant search bar** + category filters (*Expansion, Wireless, Audio, Tools, Utility, Games, SDK*) — every app supports **1-click Try in Simulator**, **1-click Install S3**, and **1-click Install Plus2**!
 - **PC/Browser `stickos_v1` Simulator (`studio/sim.js`):** Runs real compiled `.wasm` binaries pixel-for-pixel in the browser with virtual buttons, live running-app badge, BMI270 pitch/roll/shake/flick + **Zero 0° IMU reset**, and simulated audio/radio hooks.
 - **Pro Tools:** Live **WebUSB 8-Channel Logic Analyzer Protocol Decoder** (UART / I2C / SPI), **Flipper Zero `.ir` Importer** (file upload, drag-and-drop, or paste → pushes directly to `ir_cloner`), and **Visual Macro & Rule Builder** (`macro_engine/rules.txt`).
-- **Plus2 Companion Tab (WebSerial):** Connect your M5StickC Plus2 (`COM3`) alongside your StickS3 — live telemetry, inline status feedback, checkbox **Add/Remove Launcher Apps**, 1-click Remote Launch, 1-click `BM8563` RTC sync, brightness/volume/rotation controls, and `1.5 MB` LittleFS `/packs/` manager.
+- **Plus2 Companion Tab (WebSerial):** Connect your M5StickC Plus2 (`COM3`) alongside your StickS3 — live Heap/PSRAM/LittleFS telemetry, **Modular `.wasm` Cartridge Manager** (install local `.wasm`, 1-click Run/Stop/Delete), checkbox **Add/Remove Built-In Apps**, 1-click Remote Launch, 1-click `BM8563` RTC sync, brightness/volume/rotation controls, and `3.62 MB` LittleFS `/packs/` manager.
 - **ESP32 Fleet Tab:** Universal WebSerial console (`115200`/`9600`/`921600`, RTS reset, `@INFO`/`@PING`/`@LED`), downloadable generic `sticklink_node_generic.ino`, and saved LAN ESP32 REST/WLED/ESPHome cards.
 
-### 3. M5StickC Plus2 Companion OS v2.2 (`companion/sticklink_node_plus2/`)
-Turns an **M5StickC Plus2 (`ESP32-PICO-V3-02`, 8 MB Flash + 1.5 MB LittleFS)** into both a standalone pocket tool and a StickLink v2 wingman exploiting hardware the StickS3 lacks:
+### 3. M5StickC Plus2 Companion OS v3.0 — Modular WAMR (`companion/sticklink_node_plus2/`)
+Built on **ESP-IDF v5.4.2 + WAMR Fast Interpreter** (`16.3% RAM`, `69.0% Flash`, `2 MB` Quad PSRAM + `3.62 MB` LittleFS + dual `2.1 MB` OTA), turning the **M5StickC Plus2 (`ESP32-PICO-V3-02`)** into a **true modular `.wasm` cartridge device** AND StickLink v2 wingman:
+- **Hot-Load StickOS `.wasm` Cartridges in 2 MB PSRAM:** Implements the full `stickos_v1` Host ABI (`gfx_*`, `input_*`, `MPU6886` IMU, `vfs_*`, `G2` buzzer + `SPM1423` mic FFT, `G19` IR TX, `BM8563` TOTP, Wi-Fi/HTTP/WoL/TCP, StickLink v2, Grove I2C, `G36` ADC, LEDC PWM) plus Plus2 bonus syscalls (`p2_dac_set`, `p2_rtc_epoch`). Ships with 2 starter `.wasm` cartridges (`snake_arcade`, `pomodoro_timer`) and supports Core 0 instant exit (`[PWR/C]` click or Hold `[B]`) & hard Kill-Chord (`[A]+[B]` 1.5 s).
 - **Offline `BM8563` RTC Time Beacon:** Broadcasts accurate Unix time (`SL_CMD_TIME_SYNC`) so StickS3's air-gapped `totp_vault` and `desk_dash` stay accurate with zero Wi-Fi.
 - **True 8-Bit Analog DAC Generator (`G25`/`G26`):** Real hardware analog DC / Sine / Triangle / Sawtooth / Square output (usable locally or controlled remotely from StickS3).
-- **12 Modular Apps (Toggleable via StickOS Studio or `Plus2-Setup` AP):** *StickLink Dashboard, BM8563 Clock/Stopwatch & RTC Beacon, MPU6886 Tripwire Sentry, 12+ Brand IR Universal Remote & TV-B-Gone (`G19`), ESP-NOW Pager Chat & RF Range Walk-Tester, True Analog DAC Gen, Telemetry & Grove I2C/G36 ADC Probe, Spirit Level & SPM1423 dB Meter, 6-Axis Motion Scope, Shake Coin Toss, StickCast Wireless Second HUD & Remote Fob,* and *Settings + Cable-Free Wi-Fi OTA Portal (`192.168.4.1`)*.
+- **12 Toggleable Built-In Companion Apps:** *StickLink Dashboard, BM8563 Clock/Stopwatch & RTC Beacon, MPU6886 Tripwire Sentry, 12+ Brand IR Universal Remote & TV-B-Gone (`G19`), ESP-NOW Pager Chat & RF Range Walk-Tester, True Analog DAC Gen, Telemetry & Grove I2C/G36 ADC Probe, Spirit Level & SPM1423 dB Meter, 6-Axis Motion Scope, Shake Coin Toss, StickCast Wireless Second HUD & Remote Fob,* and *Settings + Cable-Free Wi-Fi `.wasm`/OTA Portal (`192.168.4.1`)*.
 
 ---
 
@@ -160,13 +161,13 @@ pio run -d D:\stickos\recovery -j 4
 ```
 *(After flashing via ROM download mode, single-tap the StickS3 side Power button to boot into StickOS on `COM5`.)*
 
-### 2. Build & Flash M5StickC Plus2 (Companion OS v2.2)
+### 2. Build & Flash M5StickC Plus2 (Companion OS v3.0 — Modular WAMR)
 ```powershell
 pio run -d D:\stickos\companion\sticklink_node_plus2 -t upload --upload-port COM3
 ```
-*(Uses `default_8MB.csv` + `board_upload.flash_size = 8MB` for full 8 MB Flash + 1.5 MB LittleFS.)*
+*(ESP-IDF v5.4.2 + WAMR in 2 MB PSRAM, dual `2176 KB` OTA partitions + `3712 KB` LittleFS `/flash/apps/`.)*
 
-### 3. Launch StickOS Studio v2.2
+### 3. Launch StickOS Studio v2.3
 - **Hosted (Zero Install):** Open **[https://randomsnail.github.io/StickOS/studio/](https://randomsnail.github.io/StickOS/studio/)** directly in Chrome or Edge.
 - **Or Run Locally:**
 ```powershell
@@ -203,9 +204,9 @@ python sdk/cli/stickos_cli.py validate my_gadget\build\app.wasm
 ├── assets/                      # Project logo & artwork
 ├── apps_demo/                   # 15 built-in .wasm cartridges + shared stickos_v1.h header
 ├── catalog_src/                 # 63 Community Catalog .wasm cartridges + build_catalog.ps1
-├── studio/                      # StickOS Studio v2.2 (WebUSB, WebSerial, PC Simulator, Pro Tools)
+├── studio/                      # StickOS Studio v2.3 (WebUSB, WebSerial, PC Simulator, Pro Tools)
 ├── companion/
-│   ├── sticklink_node_plus2/    # M5StickC Plus2 Companion OS v2.2 (12 apps + WebSerial + LittleFS)
+│   ├── sticklink_node_plus2/    # Plus2 Companion OS v3.0 (ESP-IDF v5.4.2 + WAMR .wasm + 12 apps + OTA)
 │   └── sticklink_node_generic/  # Generic ESP32 / S2 / S3 / C3 / C6 StickLink-Node Arduino sketch
 ├── recovery/                    # Standalone 165 KB failsafe rescue firmware (ota_1 @ 0x2E0000)
 ├── releases/                    # Pre-built merged 8 MB .bin images + FLASHING.md (SHA-256)

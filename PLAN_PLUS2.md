@@ -47,6 +47,7 @@
 | `[x]` | **Phase P3** | **Bench & Sensor Pod (True Hardware DAC + Telemetry Streamer)** | ✅ Flashed to `COM3`: True 8-bit Analog DAC Generator (`G25`/`G26`: DC/Sine/Triangle/Sawtooth/Square, local + remote via `SL_CMD_DAC_SET`), 1 Hz `SL_CMD_TELEMETRY` streamer, Grove `G32/G33` I2C Bus Scanner, Hat `G36` ADC Voltmeter, Spirit Level & `SPM1423` dB SPL Meter. |
 | `[x]` | **Phase P4** | **"StickCast" Wireless Second Screen & Remote Trigger Fob** | ✅ Flashed to `COM3`: Wireless Second HUD (`SL_CMD_HUD_PUSH`) rendering StickS3 status cards on Plus2 + `[A]`/`[B]` Remote Trigger Fob. |
 | `[x]` | **Phase P5** | **Web Config Portal, Wi-Fi OTA & StickS3 Hub v2 Upgrade** | ✅ Flashed to BOTH sticks: `Plus2-Setup` SoftAP (`http://192.168.4.1/`) for 1-click browser `BM8563` RTC sync, node config & cable-free `.bin` Wi-Fi OTA; StickS3 `ar_sticklink.cpp` + `sticklink_hub.c` upgraded with StickLink v2 (`TIME_SYNC`, `ALERT`, `HUD_PUSH`, `DAC_SET`). |
+| `[x]` | **Phase P6** | **Modular Plus2 OS v3.0 (ESP-IDF v5.4.2 + WAMR `.wasm` in 2 MB PSRAM)** | ✅ Built cleanly (`16.3% RAM`, `69.3% Flash`, `3.62 MB` LittleFS + dual `2.1 MB` OTA): Full WAMR Fast Interpreter in Plus2's 2 MB Quad PSRAM, complete `stickos_v1` Host ABI + `p2_dac_set`/`p2_rtc_epoch` extensions, Core 0 `[C]` exit & `[A]+[B]` Kill-Chord, 2 starter `.wasm` cartridges (`snake_arcade`, `pomodoro_timer`), chunked WebSerial `@WASM_*` installer, Wi-Fi `.wasm` uploader, and 1-click **Install Plus2** in StickOS Studio v2.3 Community Catalog! |
 
 ---
 
@@ -62,3 +63,4 @@
 - `[x]` **Standalone Spirit Level & dB SPL Meter**
 - `[x]` **StickCast Wireless Second HUD & Remote Trigger Fob**
 - `[x]` **Settings, Power Manager & Wi-Fi SoftAP Config / OTA Portal**
+- `[x]` **Modular WAMR `.wasm` Cartridge Runtime** (2 MB PSRAM + `3.62 MB` LittleFS `/flash/apps/`, shared `stickos_v1` ABI with StickS3!)

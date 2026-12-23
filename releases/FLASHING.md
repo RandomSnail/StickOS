@@ -11,21 +11,25 @@ Ready-to-flash single-file `.bin` images compatible with **`esptool`**, **M5Burn
 
 **Flash Command (hold StickS3 side Power button ~2 s until green LED blinks):**
 ```bash
-esptool --chip esp32s3 --port COM4 --baud 460800 write_flash 0x0 StickOS-v2.1.1-M5StickS3-Full-8MB.bin
+esptool --chip esp32s3 --port COM4 --baud 460800 write_flash -z --flash_mode dio --flash_size 8MB 0x0 StickOS-v2.1.1-M5StickS3-Full-8MB.bin
 ```
 *(After flashing, single-tap the side Power button to boot into StickOS.)*
 
 ---
 
-## 2. M5StickC Plus2 (`ESP32-PICO-V3-02`)
-- **Full USB Image:** `Plus2-Companion-OS-v2.2-M5StickCPlus2-Full-8MB.bin` (`1,195.7 KB`)
-  - **SHA-256:** `8E9358EA78B35DF0C43977D8205E4939233BC2FFA2F6CCD21B91F01AFD522E21`
-  - **Contains:** 8 MB Bootloader (`0x1000`, `dio`), `default_8MB.csv` Partition Table (`0x8000`), `boot_app0` (`0xE000`), and Plus2 Companion OS v2.2 (`0x10000`, 12 modular apps + WebSerial API + 1.5 MB LittleFS).
-- **Wi-Fi Web OTA Image:** `Plus2-Companion-OS-v2.2-OTA-AppOnly.bin` (`1,131.7 KB`)
-  - **SHA-256:** `C29628BAB5579ABC8C731D57CF0C93ED983879B230F9DBE73650F9CF30307979`
-  - Upload directly via `Plus2-Setup` (`http://192.168.4.1`) → **Flash Firmware OTA**.
+## 2. M5StickC Plus2 (`ESP32-PICO-V3-02`) — **Plus2 Companion OS v3.0 (Modular WAMR)**
+- **Full USB Image:** `Plus2-Companion-OS-v3.0-M5StickCPlus2-Full-8MB.bin` (`1,630.5 KB`)
+  - **SHA-256:** `F3624D4EF5B4A0BD6D6364C1131B1CCBE9B6F684D83B2496A05D572C7A70BD7D`
+  - **Contains:** ESP-IDF v5.4.2 8 MB Bootloader (`0x1000`, `dio`), 8 MB Partition Table (`0x8000`: dual `2176 KB` OTA slots + `3712 KB` LittleFS), `ota_data_initial` (`0xF000`), and Plus2 Companion OS v3.0 (`0x20000` — WAMR Fast Interpreter in 2 MB PSRAM + 2 starter `.wasm` cartridges + 12 built-in companion apps + StickLink v2 + WebSerial Studio API + Wi-Fi OTA portal).
+- **Wi-Fi Web OTA Image:** `Plus2-Companion-OS-v3.0-OTA-AppOnly.bin` (`1,502.5 KB`)
+  - **SHA-256:** `21FB03365517920961793E5335C3FFD28705940CAA991362D76BF90A9047E01A`
+  - Upload directly via `Plus2-Setup` (`http://192.168.4.1`) → **Flash Firmware OTA** *(requires v3.0 partition table; for first-time upgrade from v2.2 Arduino, flash the Full USB Image below once)*.
 
-**Full USB Flash Command:**
+**Full USB Flash Command (first-time install or upgrade from v2.2):**
 ```bash
-esptool --chip esp32 --port COM3 --baud 1500000 write_flash 0x0 Plus2-Companion-OS-v2.2-M5StickCPlus2-Full-8MB.bin
+esptool --chip esp32 --port COM3 --baud 1500000 write_flash -z --flash_mode dio --flash_size 8MB 0x0 Plus2-Companion-OS-v3.0-M5StickCPlus2-Full-8MB.bin
 ```
+
+### Legacy v2.2 (Arduino) Archive
+- `Plus2-Companion-OS-v2.2-M5StickCPlus2-Full-8MB.bin` (`1,195.7 KB`, SHA-256 `8E9358EA78B35DF0C43977D8205E4939233BC2FFA2F6CCD21B91F01AFD522E21`)
+- `Plus2-Companion-OS-v2.2-OTA-AppOnly.bin` (`1,131.7 KB`, SHA-256 `C29628BAB5579ABC8C731D57CF0C93ED983879B230F9DBE73650F9CF30307979`)

@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StickOS Studio v2.2 — Unified StickS3, Plus2 &amp; ESP32 Ecosystem</title>
-  <link rel="icon" type="image/png" href="logo.png?v=2.2" />
-  <link rel="stylesheet" href="styles.css?v=2.2" />
+  <title>StickOS Studio v2.3 — Unified StickS3, Plus2 &amp; ESP32 Ecosystem</title>
+  <link rel="icon" type="image/png" href="logo.png?v=2.3" />
+  <link rel="stylesheet" href="styles.css?v=2.3" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <img src="logo.png?v=2.2" alt="StickOS Logo" class="brand-logo" width="42" height="42" style="width:42px;height:42px;flex-shrink:0;" />
       <div>
-        <h1>StickOS Studio <span class="badge">v2.2</span></h1>
+        <h1>StickOS Studio <span class="badge">v2.3</span></h1>
         <p class="sub">Unified M5StickS3, M5StickC Plus2 &amp; ESP32 Fleet Ecosystem</p>
       </div>
     </div>
@@ -370,10 +370,27 @@ BTNA->IR:04:08</textarea>
           <span id="p2Hub" class="sub-val">Hub: —</span>
         </div>
         <div class="metric">
-          <span class="label">8 MB LittleFS &amp; Heap</span>
+          <span class="label">8 MB LittleFS &amp; PSRAM</span>
           <strong id="p2Fs">—</strong>
-          <span id="p2Heap" class="sub-val">Heap: —</span>
+          <span id="p2Heap" class="sub-val">Heap / PSRAM: —</span>
         </div>
+      </div>
+    </section>
+
+    <section class="card card-wide">
+      <div class="card-head">
+        <div>
+          <h2>Modular .wasm Cartridges (2 MB PSRAM · <code>/flash/apps/</code>)</h2>
+          <p class="hint">Hot-load StickOS v1 <code>.wasm</code> cartridges directly on Plus2 OS v3.0 — or 1-click install from the <strong>Community Catalog</strong> tab!</p>
+        </div>
+        <div class="btn-group">
+          <button id="btnP2StopWasm" class="btn btn-sm" disabled>Stop Active .wasm</button>
+          <button id="btnP2UploadWasm" class="btn btn-sm btn-primary" disabled>Install Local .wasm</button>
+          <input id="p2WasmFile" type="file" accept=".wasm" hidden />
+        </div>
+      </div>
+      <div id="p2WasmList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;max-height:210px;overflow-y:auto;">
+        <p class="empty">Connect M5StickC Plus2 (OS v3.0) over WebSerial to manage .wasm cartridges.</p>
       </div>
     </section>
 
