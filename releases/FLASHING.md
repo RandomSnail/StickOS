@@ -33,3 +33,15 @@ esptool --chip esp32 --port COM3 --baud 1500000 write_flash -z --flash_mode dio 
 ### Legacy v2.2 (Arduino) Archive
 - `Plus2-Companion-OS-v2.2-M5StickCPlus2-Full-8MB.bin` (`1,195.7 KB`, SHA-256 `8E9358EA78B35DF0C43977D8205E4939233BC2FFA2F6CCD21B91F01AFD522E21`)
 - `Plus2-Companion-OS-v2.2-OTA-AppOnly.bin` (`1,131.7 KB`, SHA-256 `C29628BAB5579ABC8C731D57CF0C93ED983879B230F9DBE73650F9CF30307979`)
+
+---
+
+## 3. StickOS Studio Android Companion App (`.apk`)
+- **File:** `StickOS-Studio-v2.3.0-Android.apk` (`2.91 MB`, Android 8.0+ / API 26+)
+- **SHA-256:** `E7898D8AA7E1FB95F354F6E9FEFA3AB8896831B03360384123DCDEF195C04F41`
+- **Features:** Offline-bundled StickOS Studio v2.3 + all **63 `.wasm` catalog cartridges** (**37 upgraded `v2.0.0`**) + native Kotlin USB-C OTG bridge (`UsbManager` Bulk for **M5StickS3 `0x303A:0x4001`** and `usb-serial-for-android` for **M5StickC Plus2 `CH9102`** & **Generic ESP32s**).
+
+**Install via ADB (or sideload `.apk` directly on your phone):**
+```bash
+adb install -r releases/StickOS-Studio-v2.3.0-Android.apk
+```

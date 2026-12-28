@@ -36,6 +36,66 @@
   const enc = new TextEncoder();
   const dec = new TextDecoder();
 
+  // --- Native Android APK USB Bridge (window.StickOSAndroid) ---
+  const isAndroidBridge = Boolean(window.StickOSAndroid);
+  let androidCbSeq = 1;
+  const androidCbs = new Map();
+  let androidS3Connected = false;
+  let androidP2Connected = false;
+  let androidEspConnected = false;
+
+  function u8ToB64(u8) {
+    let bin = "";
+    const step = 0x8000;
+    for (let i = 0; i < u8.length; i += step) {
+      bin += String.fromCharCode.apply(null, u8.subarray(i, Math.min(u8.length, i + step)));
+    }
+    return btoa(bin);
+  }
+
+  function b64ToU8(b64) {
+    if (!b64) return new Uint8Array(0);
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function callAndroidAsync(fn) {
+    return new Promise((resolve, reject) => {
+      const id = androidCbSeq++;
+      androidCbs.set(id, { resolve, reject });
+      try { fn(id); } catch (e) { androidCbs.delete(id); reject(e); }
+    });
+  }
+
+  window.__stickosCb = (id, ok, val) => {
+    const entry = androidCbs.get(id);
+    if (!entry) return;
+    androidCbs.delete(id);
+    if (ok) entry.resolve(val);
+    else entry.reject(new Error(val || "Android USB error"));
+  };
+
+  window.__stickosEvent = (type, payload) => {
+    if (type === "s3_disconnect" && androidS3Connected) {
+      log("StickS3 USB disconnected.");
+      disconnect();
+    } else if (type === "serial_rx_plus2" && androidP2Connected) {
+      handleP2SerialChunk(b64ToU8(payload));
+    } else if (type === "serial_disconnect_plus2" && androidP2Connected) {
+      androidP2Connected = false;
+      setP2UI(false);
+      log("[Plus2] USB Serial disconnected.");
+    } else if (type === "serial_rx_esp32" && androidEspConnected) {
+      espAppend(dec.decode(b64ToU8(payload), { stream: true }));
+    } else if (type === "serial_disconnect_esp32" && androidEspConnected) {
+      androidEspConnected = false;
+      setEspUI(false);
+      espAppend("\n--- USB Disconnected ---\n");
+    }
+  };
+
   function log(msg) {
     const ts = new Date().toLocaleTimeString();
     const el = $("logOut");
@@ -94,10 +154,16 @@
   }
 
   async function sendCommand(cmd, payload = new Uint8Array(0)) {
-    if (!device) throw new Error("Not connected");
+    if (!device && !androidS3Connected) throw new Error("Not connected");
     while (busy) await new Promise((r) => setTimeout(r, 15));
     busy = true;
     try {
+      if (isAndroidBridge && androidS3Connected) {
+        const respB64 = await callAndroidAsync((id) =>
+          window.StickOSAndroid.s3Command(id, cmd, u8ToB64(payload))
+        );
+        return b64ToU8(respB64);
+      }
       const pkt = buildPacket(cmd, payload);
       // Send in 512-byte slices to match StickS3 USB bulk FIFO comfortably
       for (let off = 0; off < pkt.length; off += 512) {
@@ -333,14 +399,20 @@
 
   async function connect() {
     try {
-      device = await navigator.usb.requestDevice({
-        filters: [{ vendorId: USB_VID, productId: USB_PID_STUDIO }],
-      });
-      await device.open();
-      if (device.configuration === null) {
-        await device.selectConfiguration(1);
+      if (isAndroidBridge) {
+        await callAndroidAsync((id) => window.StickOSAndroid.connectS3(id));
+        androidS3Connected = true;
+        device = { android: true };
+      } else {
+        device = await navigator.usb.requestDevice({
+          filters: [{ vendorId: USB_VID, productId: USB_PID_STUDIO }],
+        });
+        await device.open();
+        if (device.configuration === null) {
+          await device.selectConfiguration(1);
+        }
+        await device.claimInterface(VENDOR_IFACE);
       }
-      await device.claimInterface(VENDOR_IFACE);
       setConnectedUI(true);
       const pong = dec.decode(await sendCommand(CMD.PING));
       log(`Connected to StickS3: ${pong}`);
@@ -350,6 +422,7 @@
       }, 3000);
     } catch (e) {
       log(`Connect error: ${e.message}`);
+      androidS3Connected = false;
       device = null;
       setConnectedUI(false);
     }
@@ -357,7 +430,11 @@
 
   async function disconnect() {
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-    if (device) {
+    if (isAndroidBridge && androidS3Connected) {
+      try { window.StickOSAndroid.disconnectS3(); } catch {}
+      androidS3Connected = false;
+      device = null;
+    } else if (device) {
       try { await device.close(); } catch {}
       device = null;
     }
@@ -366,16 +443,19 @@
   }
 
   // Init listeners
-  if (!("usb" in navigator)) {
+  if (!isAndroidBridge && !("usb" in navigator)) {
     $("browserWarn").classList.remove("hidden");
     $("btnConnect").disabled = true;
-  } else {
+  } else if ("usb" in navigator) {
     navigator.usb.addEventListener("disconnect", (ev) => {
       if (device && ev.device === device) {
         log("StickS3 USB disconnected.");
         disconnect();
       }
     });
+  }
+  if (isAndroidBridge) {
+    log("StickOS Studio Android APK mode ready (Native USB-C OTG for StickS3 & Plus2).");
   }
 
   $("btnConnect").addEventListener("click", connect);
@@ -1076,7 +1156,7 @@
   }
 
   async function installCatalogAppToPlus2(app) {
-    if (!p2Writer) {
+    if (!p2Writer && !androidP2Connected) {
       alert("Connect your M5StickC Plus2 (OS v3.0) in the 'Plus2 Companion' tab first!");
       switchTab("plus2");
       return;
@@ -1093,27 +1173,29 @@
     }
   }
 
+  function handleP2SerialChunk(value) {
+    p2ReadBuf += dec.decode(value, { stream: true });
+    let nl;
+    while ((nl = p2ReadBuf.indexOf("\n")) >= 0) {
+      const line = p2ReadBuf.slice(0, nl).trim();
+      p2ReadBuf = p2ReadBuf.slice(nl + 1);
+      if (line.startsWith("<<<")) {
+        try {
+          const obj = JSON.parse(line.slice(3));
+          if (p2PendingResolve) {
+            const r = p2PendingResolve; p2PendingResolve = null; r(obj);
+          }
+        } catch (_) {}
+      }
+    }
+  }
+
   async function p2ReadLoop() {
     try {
       while (p2Port && p2Reader) {
         const { value, done } = await p2Reader.read();
         if (done) break;
-        if (value) {
-          p2ReadBuf += dec.decode(value, { stream: true });
-          let nl;
-          while ((nl = p2ReadBuf.indexOf("\n")) >= 0) {
-            const line = p2ReadBuf.slice(0, nl).trim();
-            p2ReadBuf = p2ReadBuf.slice(nl + 1);
-            if (line.startsWith("<<<")) {
-              try {
-                const obj = JSON.parse(line.slice(3));
-                if (p2PendingResolve) {
-                  const r = p2PendingResolve; p2PendingResolve = null; r(obj);
-                }
-              } catch (_) {}
-            }
-          }
-        }
+        if (value) handleP2SerialChunk(value);
       }
     } catch (e) {
       log(`[Plus2] Serial closed: ${e.message}`);
@@ -1121,14 +1203,18 @@
   }
 
   async function p2SendCmd(cmdLine) {
-    if (!p2Writer) throw new Error("Plus2 not connected");
+    if (!p2Writer && !androidP2Connected) throw new Error("Plus2 not connected");
     const prom = new Promise((res, rej) => {
       p2PendingResolve = res;
       setTimeout(() => {
         if (p2PendingResolve === res) { p2PendingResolve = null; rej(new Error("Plus2 timeout")); }
       }, 2200);
     });
-    await p2Writer.write(enc.encode(cmdLine + "\n"));
+    if (isAndroidBridge && androidP2Connected) {
+      window.StickOSAndroid.writeSerial("plus2", u8ToB64(enc.encode(cmdLine + "\n")));
+    } else {
+      await p2Writer.write(enc.encode(cmdLine + "\n"));
+    }
     return prom;
   }
 
@@ -1243,32 +1329,44 @@
     $("p2Vol").addEventListener("input", () => { $("p2VolLbl").textContent = $("p2Vol").value; });
 
     $("btnP2Connect").addEventListener("click", async () => {
-      if (!("serial" in navigator)) { alert("WebSerial requires Chrome or Edge!"); return; }
+      if (!isAndroidBridge && !("serial" in navigator)) { alert("WebSerial requires Chrome or Edge!"); return; }
       try {
-        p2Port = await navigator.serial.requestPort();
-        await p2Port.open({ baudRate: 115200 });
-        // Prevent CH9102 auto-reset toggling after open
-        try { await p2Port.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch (_) {}
-        p2Writer = p2Port.writable.getWriter();
-        p2Reader = p2Port.readable.getReader();
-        p2ReadLoop();
+        p2ReadBuf = "";
+        if (isAndroidBridge) {
+          await callAndroidAsync((id) => window.StickOSAndroid.connectSerial(id, "plus2", 115200));
+          androidP2Connected = true;
+        } else {
+          p2Port = await navigator.serial.requestPort();
+          await p2Port.open({ baudRate: 115200 });
+          // Prevent CH9102 auto-reset toggling after open
+          try { await p2Port.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch (_) {}
+          p2Writer = p2Port.writable.getWriter();
+          p2Reader = p2Port.readable.getReader();
+          p2ReadLoop();
+        }
         setP2UI(true);
-        log("[Plus2] WebSerial connected! Querying @INFO...");
-        await new Promise((r) => setTimeout(r, 250));
+        log("[Plus2] Serial connected! Querying @INFO...");
+        await new Promise((r) => setTimeout(r, 300));
         const info = await p2SendCmd("@INFO");
         renderP2Info(info);
         log(`[Plus2] Ready: ${info.node} (${info.fw}), Bat ${info.battery_pct}%`);
       } catch (e) {
         log(`[Plus2] Connect failed: ${e.message}`);
+        androidP2Connected = false;
         setP2UI(false);
       }
     });
 
     $("btnP2Disconnect").addEventListener("click", async () => {
       try {
-        if (p2Reader) { await p2Reader.cancel(); p2Reader.releaseLock(); p2Reader = null; }
-        if (p2Writer) { p2Writer.releaseLock(); p2Writer = null; }
-        if (p2Port)   { await p2Port.close(); p2Port = null; }
+        if (isAndroidBridge && androidP2Connected) {
+          window.StickOSAndroid.disconnectSerial("plus2");
+          androidP2Connected = false;
+        } else {
+          if (p2Reader) { await p2Reader.cancel(); p2Reader.releaseLock(); p2Reader = null; }
+          if (p2Writer) { p2Writer.releaseLock(); p2Writer = null; }
+          if (p2Port)   { await p2Port.close(); p2Port = null; }
+        }
       } catch (_) {}
       setP2UI(false);
       log("[Plus2] Disconnected.");
@@ -1386,39 +1484,58 @@
   }
 
   async function espSendLine(s) {
-    if (!espWriter) return;
-    await espWriter.write(enc.encode(s + "\n"));
+    if (!espWriter && !androidEspConnected) return;
+    if (isAndroidBridge && androidEspConnected) {
+      window.StickOSAndroid.writeSerial("esp32", u8ToB64(enc.encode(s + "\n")));
+    } else {
+      await espWriter.write(enc.encode(s + "\n"));
+    }
     espAppend(`\n> ${s}\n`);
   }
 
   if ($("btnEspConnect")) {
     $("btnEspConnect").addEventListener("click", async () => {
-      if (!("serial" in navigator)) { alert("WebSerial requires Chrome or Edge!"); return; }
+      if (!isAndroidBridge && !("serial" in navigator)) { alert("WebSerial requires Chrome or Edge!"); return; }
       try {
-        espPort = await navigator.serial.requestPort();
-        await espPort.open({ baudRate: Number($("espBaud").value) });
-        espWriter = espPort.writable.getWriter();
-        espReader = espPort.readable.getReader();
+        const baud = Number($("espBaud").value);
+        if (isAndroidBridge) {
+          await callAndroidAsync((id) => window.StickOSAndroid.connectSerial(id, "esp32", baud));
+          androidEspConnected = true;
+        } else {
+          espPort = await navigator.serial.requestPort();
+          await espPort.open({ baudRate: baud });
+          espWriter = espPort.writable.getWriter();
+          espReader = espPort.readable.getReader();
+          espReadLoop();
+        }
         setEspUI(true);
-        espAppend(`\n--- Connected @ ${$("espBaud").value} baud ---\n`);
-        espReadLoop();
-      } catch (e) { log(`[ESP32] Connect failed: ${e.message}`); }
+        espAppend(`\n--- Connected @ ${baud} baud ---\n`);
+      } catch (e) { androidEspConnected = false; log(`[ESP32] Connect failed: ${e.message}`); }
     });
     $("btnEspDisconnect").addEventListener("click", async () => {
       try {
-        if (espReader) { await espReader.cancel(); espReader.releaseLock(); espReader = null; }
-        if (espWriter) { espWriter.releaseLock(); espWriter = null; }
-        if (espPort)   { await espPort.close(); espPort = null; }
+        if (isAndroidBridge && androidEspConnected) {
+          window.StickOSAndroid.disconnectSerial("esp32");
+          androidEspConnected = false;
+        } else {
+          if (espReader) { await espReader.cancel(); espReader.releaseLock(); espReader = null; }
+          if (espWriter) { espWriter.releaseLock(); espWriter = null; }
+          if (espPort)   { await espPort.close(); espPort = null; }
+        }
       } catch (_) {}
       setEspUI(false);
       espAppend("\n--- Disconnected ---\n");
     });
     $("btnEspReset").addEventListener("click", async () => {
-      if (!espPort) return;
+      if (!espPort && !androidEspConnected) return;
       try {
-        await espPort.setSignals({ dataTerminalReady: false, requestToSend: true });
-        await new Promise((r) => setTimeout(r, 120));
-        await espPort.setSignals({ dataTerminalReady: false, requestToSend: false });
+        if (isAndroidBridge && androidEspConnected) {
+          window.StickOSAndroid.resetSerial("esp32");
+        } else {
+          await espPort.setSignals({ dataTerminalReady: false, requestToSend: true });
+          await new Promise((r) => setTimeout(r, 120));
+          await espPort.setSignals({ dataTerminalReady: false, requestToSend: false });
+        }
         espAppend("\n--- Hardware RTS Reset ---\n");
       } catch (e) { log(`[ESP32] Reset err: ${e.message}`); }
     });

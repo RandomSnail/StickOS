@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- M5StickS3 (StickOS Studio TinyUSB Composite: VID 0x303A / PID 0x4001) -->
+    <usb-device vendor-id="12346" product-id="16385" />
+    <!-- Espressif Native USB-Serial/JTAG (ESP32-S3 / C3 / C6: VID 0x303A / PID 0x1001) -->
+    <usb-device vendor-id="12346" product-id="4097" />
+    <!-- M5StickC Plus2 (WCH CH9102 / CH343: VID 0x1A86 / PID 0x55D4) -->
+    <usb-device vendor-id="6790" product-id="21972" />
+    <!-- Generic ESP32 (WCH CH340: VID 0x1A86 / PID 0x7523) -->
+    <usb-device vendor-id="6790" product-id="29987" />
+    <!-- Generic ESP32 (Silicon Labs CP210x: VID 0x10C4 / PID 0xEA60) -->
+    <usb-device vendor-id="4292" product-id="60000" />
+    <!-- Generic ESP32 (FTDI FT232R: VID 0x0403 / PID 0x6001) -->
+    <usb-device vendor-id="1027" product-id="24577" />
+</resources>

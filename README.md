@@ -29,6 +29,7 @@ Flash either device in one command (compatible with `esptool`, M5Burner, and ESP
 | **M5StickS3** | `StickOS-v2.1.1-M5StickS3-Full-8MB.bin` | `3,109.2 KB` | **`0x0`** — Full merged image (`dio` bootloader + partitions + `otadata` + StickOS v2.1.1 + `165 KB` bootable recovery at `0x2E0000`) |
 | **M5StickC Plus2** | `Plus2-Companion-OS-v3.0-M5StickCPlus2-Full-8MB.bin` | `1,630.5 KB` | **`0x0`** — Full merged ESP-IDF v5.4.2 image (`dio` 8 MB bootloader + dual `2.1 MB` OTA + `3.62 MB` LittleFS + Plus2 OS v3.0 WAMR) |
 | **M5StickC Plus2 (OTA)** | `Plus2-Companion-OS-v3.0-OTA-AppOnly.bin` | `1,502.5 KB` | App-only image for cable-free Wi-Fi Web OTA (`Plus2-Setup` → `http://192.168.4.1`) |
+| **Android Companion APK** | `StickOS-Studio-v2.3.0-Android.apk` | `2.91 MB` | Offline Android app (Android 8.0+): native USB-C OTG for **StickS3** + **Plus2 (`CH9102`)** + **ESP32 Fleet** + all **63 `.wasm` cartridges** (**37 `v2.0.0`**) bundled |
 
 ### Quick Flash Commands (`esptool`)
 
@@ -80,7 +81,8 @@ flowchart LR
 ### 2. StickOS Studio v2.3 (Zero-Install Browser Companion)
 Served locally (`studio/`) — runs in Chrome/Edge with **no drivers required**:
 - **StickS3 Manager (WebUSB):** Live SRAM/PSRAM/LittleFS/SD/Battery telemetry, 240×135 live screen mirror with **1-click Save PNG**, drag-and-drop `.wasm` installer, **1-click App Data Pusher presets** (BadUSB, TOTP Seeds, QR Wallet, Badge Name, Markdown Note, USB Vault), remote app launch, graceful USB unplug handling, and 1-click bootloader reboot.
-- **Community Cartridge Catalog (`63` Verified `.wasm` Apps):** Live **instant search bar** + category filters (*Expansion, Wireless, Audio, Tools, Utility, Games, SDK*) — every app supports **1-click Try in Simulator**, **1-click Install S3**, and **1-click Install Plus2**!
+- **Community Cartridge Catalog (`63` Verified `.wasm` Apps — `37` Upgraded to `v2.0.0`):** Live **instant search bar** + category filters (*Expansion, Wireless, Audio, Tools, Utility, Games, SDK*) — every app supports **1-click Try in Simulator**, **1-click Install S3**, and **1-click Install Plus2**!
+- **Android Companion App (`android/` → `releases/StickOS-Studio-v2.3.0-Android.apk`):** Full offline mobile Studio with a native Kotlin USB-C OTG bridge (`UsbManager` Bulk for StickS3 + `usb-serial-for-android` for Plus2 `CH9102` / ESP32s) and all 63 `.wasm` cartridges bundled on-device.
 - **PC/Browser `stickos_v1` Simulator (`studio/sim.js`):** Runs real compiled `.wasm` binaries pixel-for-pixel in the browser with virtual buttons, live running-app badge, BMI270 pitch/roll/shake/flick + **Zero 0° IMU reset**, and simulated audio/radio hooks.
 - **Pro Tools:** Live **WebUSB 8-Channel Logic Analyzer Protocol Decoder** (UART / I2C / SPI), **Flipper Zero `.ir` Importer** (file upload, drag-and-drop, or paste → pushes directly to `ir_cloner`), and **Visual Macro & Rule Builder** (`macro_engine/rules.txt`).
 - **Plus2 Companion Tab (WebSerial):** Connect your M5StickC Plus2 (`COM3`) alongside your StickS3 — live Heap/PSRAM/LittleFS telemetry, **Modular `.wasm` Cartridge Manager** (install local `.wasm`, 1-click Run/Stop/Delete), checkbox **Add/Remove Built-In Apps**, 1-click Remote Launch, 1-click `BM8563` RTC sync, brightness/volume/rotation controls, and `3.62 MB` LittleFS `/packs/` manager.
@@ -100,15 +102,15 @@ Built on **ESP-IDF v5.4.2 + WAMR Fast Interpreter** (`16.3% RAM`, `69.0% Flash`,
 ### 15 Built-In StickS3 Cartridges (`apps_demo/`, pre-seeded on `/flash`)
 `spirit_level` · `bouncing_ball` · `hang_test` · `ir_cloner` (NEC + Raw Replay) · `fft_tuner` (FFT + YIN Tuner + Tone Gen) · `voice_cmd` · `logic_probe` (8-ch Hat2) · `badusb_pad` (DuckyScript + Jiggler) · `chameleon_ctrl` (ChameleonUltra BLE NUS) · `sticklink_hub` (StickLink v2 + Remote DAC & StickCast) · `bus_explorer` (I2C/SPI/EXT_5V) · `subghz_cc1101` · `nfc_pn532` · `lora_gps` · `thermal_mlx`
 
-### 63 Community Catalog Cartridges (`catalog_src/` → `studio/catalog/apps/`)
+### 63 Community Catalog Cartridges (`catalog_src/` → `studio/catalog/apps/`, `37` Polished to `v2.0.0`)
 | Category | Cartridges |
 | :--- | :--- |
-| **Wireless & Companions (12)** | `wifi_survey`, `wifi_pcap` (802.11 Monitor + `.pcap`), `wifi_share_ap` (`192.168.4.1` + `/stats`), `lan_scanner`, `smart_remote` (WLED/HA/WoL), `espnow_chat`, `ble_finder` (AirTag/Tile/ESP32), `ble_remote` (BLE HID), `bt_usb_bridge` (Phone BLE → PC USB HID), `ble_gatt_exp`, `chameleon_vault` (MFKey32 + UID dumps), `wardrive_gps` (WiGLE CSV) |
-| **Hardware Bench & Tools (16)** | `pocket_scope`, `pwm_servo`, `freq_counter`, `volt_probe`, `neopixel_test`, `uart_term`, `eeprom_dumper`, `esp_flasher` (UART + SLIP ROM Sync), `ir_universal` (22 TV/AVR/Projector brands), `ir_tvbgone`, `macro_engine`, `motion_scope`, `vib_logger`, `resistor_ref`, `hex_calc`, `totp_vault`, `usb_vault` |
-| **Pro Expansions (8)** | `ina226_power`, `tof_measure` (VL53L1X), `air_quality` (SCD41/BME688), `tilt_compass` (QMC5883L + gyro), `nrf24_scanner` (126-ch), `can_obd2` (MCP2515), `modbus_rs485`, `subghz_weather` (433 MHz) |
-| **Audio & Music (6)** | `db_spl_meter`, `metronome`, `dtmf_morse`, `chiptune_seq`, `ble_midi` (`StickOS-MIDI`), `voice_memo` (16 kHz RIFF `.wav`) |
-| **Utilities & Badges (8)** | `qr_wallet` (Reed-Solomon QR), `desk_dash`, `desk_pet`, `pixel_badge`, `pomodoro_timer`, `tally_stopwatch`, `dice_rng`, `coin_toss`, `md_viewer` |
-| **Instant-Load Games & Emulators (9)** | `chip8_emu` (64×32 VM), `tetris_arcade`, `pong_arcade`, `flappy_stick`, `game_2048`, `minesweeper`, `space_invaders`, `snake_arcade`, `marble_maze` |
+| **Wireless & Companions (12)** | `wifi_survey`, `wifi_pcap` (`v2` PPS sparkline + deauth siren + `.pcap`), `wifi_share_ap` (`v2` 4 SSIDs + traffic graph), `lan_scanner` (`v2` 9-port + IP stepper + log), `smart_remote` (WLED/HA/WoL), `espnow_chat` (`v2` multi-peer inbox + 10 quick msgs), `ble_finder` (AirTag/Tile/ESP32), `ble_remote` (`v2` 4 profiles + 3s self-timer), `bt_usb_bridge` (`v2` history + 4 HID macros), `ble_gatt_exp` (`v2` 16-dev + 5 TX payloads + log), `chameleon_vault` (MFKey32 + UID dumps), `wardrive_gps` (WiGLE CSV) |
+| **Hardware Bench & Tools (16)** | `pocket_scope` (`v2` 5 timebases + trigger lock), `pwm_servo` (`v2` 5 presets + IMU-tilt drive + wave), `freq_counter` (`v2` Hz/Period/RPM + sparkline), `volt_probe` (`v2` 3.3V/33V/LiPo% + sparkline), `neopixel_test` (`v2` 9 FX + 4 brightness + 8–32 LEDs), `uart_term` (`v2` 6 bauds + 5 TX macros + log), `eeprom_dumper` (`v2` paged hex+ASCII + JEDEC decode + 256B dump), `esp_flasher` (UART + SLIP ROM Sync), `ir_universal` (`v2` 24 brands × 6 keys + VFS fav), `ir_tvbgone` (`v2` 24 brands + Fast/Silent), `macro_engine`, `motion_scope` (`v2` X/Y/Z + Peak G + Hold + shock log), `vib_logger`, `resistor_ref` (`v2` Resistor/SMD + LED Ohm's Law + S3 & Plus2 pinouts), `hex_calc` (`v2` 10-op dual-reg ALU), `totp_vault` (`v2` 8 accounts + VFS epoch + clock adjust), `usb_vault` (`v2` 12 `vault.txt` entries + auto-lock) |
+| **Pro Expansions (8)** | `ina226_power`, `tof_measure` (VL53L1X), `air_quality` (SCD41/BME688), `tilt_compass` (QMC5883L + gyro), `nrf24_scanner` (126-ch), `can_obd2` (MCP2515), `modbus_rs485`, `subghz_weather` (`v2` 315/433/868 MHz + pulse preview + log) |
+| **Audio & Music (6)** | `db_spl_meter`, `metronome` (`v2` tap + tune + subdivisions + VFS), `dtmf_morse` (`v2` ITU `msg.txt` + loop beacon + DTMF dialer), `chiptune_seq` (`v2` 16-step + 3 scales + VFS save), `ble_midi` (`v2` 3 scales + tilt arp + CC bars), `voice_memo` (`v2` VOX auto-rec + VFS file browser) |
+| **Utilities & Badges (8)** | `qr_wallet` (Reed-Solomon QR), `desk_dash` (`v2` 3 modes + night clock + VFS), `desk_pet` (`v2` VFS stats + 5 actions + 4 evolutions), `pixel_badge` (`v2` 5 FX + on-device editor), `pomodoro_timer` (`v2` 4 presets + face-down pause + streaks), `tally_stopwatch`, `dice_rng` (`v2` TRNG 1d–4d + Adv/Disadv), `coin_toss` (`v2` Coin / Best-of-3 / 8-Ball + VFS stats), `md_viewer` (`v2` multi-file VFS + 3 guides) |
+| **Instant-Load Games & Emulators (9)** | `chip8_emu` (64×32 VM), `tetris_arcade`, `pong_arcade` (`v2` 3 AI tiers + trail + VFS), `flappy_stick` (`v2` 3 speeds + 3 themes + medals), `game_2048`, `minesweeper`, `space_invaders`, `snake_arcade` (`v2` Wrap/Walls + bonus apple + steer toggle), `marble_maze` |
 | **SDK Starters (2)** | `hello_c`, `hello_zig` (+ Rust `no_std` template in `sdk/rust/`) |
 
 ---
@@ -167,8 +169,9 @@ pio run -d D:\stickos\companion\sticklink_node_plus2 -t upload --upload-port COM
 ```
 *(ESP-IDF v5.4.2 + WAMR in 2 MB PSRAM, dual `2176 KB` OTA partitions + `3712 KB` LittleFS `/flash/apps/`.)*
 
-### 3. Launch StickOS Studio v2.3
-- **Hosted (Zero Install):** Open **[https://randomsnail.github.io/StickOS/studio/](https://randomsnail.github.io/StickOS/studio/)** directly in Chrome or Edge.
+### 3. Launch StickOS Studio v2.3 (Web or Android APK)
+- **Hosted Web (Zero Install):** Open **[https://randomsnail.github.io/StickOS/studio/](https://randomsnail.github.io/StickOS/studio/)** directly in Chrome or Edge.
+- **Android APK (`android/`):** Sideload `releases/StickOS-Studio-v2.3.0-Android.apk` (or rebuild with `.\android\build_apk.ps1`) for full offline mobile management over USB-C OTG — supports **M5StickS3 (Native USB Bulk)**, **M5StickC Plus2 (`CH9102` Native USB-Serial)**, **Generic ESP32s**, the **`.wasm` Simulator**, and all **63 bundled cartridges**!
 - **Or Run Locally:**
 ```powershell
 python -m http.server 8080 --bind 127.0.0.1 --directory studio
@@ -205,6 +208,7 @@ python sdk/cli/stickos_cli.py validate my_gadget\build\app.wasm
 ├── apps_demo/                   # 15 built-in .wasm cartridges + shared stickos_v1.h header
 ├── catalog_src/                 # 63 Community Catalog .wasm cartridges + build_catalog.ps1
 ├── studio/                      # StickOS Studio v2.3 (WebUSB, WebSerial, PC Simulator, Pro Tools)
+├── android/                     # StickOS Studio Android APK (Kotlin WebView + native USB-C OTG bridge)
 ├── companion/
 │   ├── sticklink_node_plus2/    # Plus2 Companion OS v3.0 (ESP-IDF v5.4.2 + WAMR .wasm + 12 apps + OTA)
 │   └── sticklink_node_generic/  # Generic ESP32 / S2 / S3 / C3 / C6 StickLink-Node Arduino sketch

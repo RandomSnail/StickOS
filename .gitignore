@@ -14,3 +14,9 @@ dependencies.lock
 apps_demo/build/
 companion/**/.pio/
 recovery/.pio/
+android/.gradle/
+android/local.properties
+android/app/build/
+android/app/src/main/assets/studio/
+*.apk
+!releases/*.apk
